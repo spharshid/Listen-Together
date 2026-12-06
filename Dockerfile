@@ -68,8 +68,8 @@ ENV SQLX_OFFLINE=true \
     CARGO_TERM_COLOR=always
 
 ARG TARGETARCH
-RUN --mount=type=cache,target=/usr/local/cargo/registry,id=cargo-registry \
-    --mount=type=cache,target=/usr/local/cargo/git,id=cargo-git \
+RUN --mount=type=cache,target=/usr/local/cargo/registry,id=cargo-registry,sharing=locked \
+    --mount=type=cache,target=/usr/local/cargo/git,id=cargo-git,sharing=locked \
     --mount=type=cache,target=/src/target,id=cargo-target-${TARGETARCH} \
     set -eu; \
     case "${TARGETARCH}" in \

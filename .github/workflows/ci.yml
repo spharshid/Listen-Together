@@ -1,4 +1,4 @@
-# CI — plan task A9. Green on every push.
+# CI — plan task A9. Manual trigger for now (see `on:` below).
 #
 # Jobs run in parallel:
 #   rust    fmt · clippy · test · ts-rs drift · sqlx offline data · cargo-deny
@@ -6,10 +6,11 @@
 #   docker  multi-arch image build (amd64 + arm64) + `docker compose up` smoke test
 name: CI
 
+# Manual only for now, to save Actions time while the build is young.
+# Run it from the Actions tab ("Run workflow"). To run on every push again,
+# replace this block with  push: {branches: ["**"]}  and  pull_request:
 on:
-  push:
-    branches: ["**"]
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -25,9 +26,6 @@ env:
 jobs:
   rust:
     name: Rust
-    # Same-repo PR branches are already covered by their push run; PRs only
-    # need their own run when they come from a fork.
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-24.04
     env:
       # Compile against the committed .sqlx/ offline data, exactly as release
@@ -104,6 +102,8 @@ jobs:
           esac
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "features=$features" >> "$GITHUB_OUTPUT"
+          # Cache keys may not contain commas.
+          echo "featkey=${features//,/+}" >> "$GITHUB_OUTPUT"
 
       - name: Cache sqlx-cli
         id: sqlx-cache
@@ -112,7 +112,7 @@ jobs:
           path: |
             ~/.cargo/bin/sqlx
             ~/.cargo/bin/cargo-sqlx
-          key: sqlx-cli-${{ runner.os }}-${{ steps.sqlx.outputs.version }}-${{ steps.sqlx.outputs.features }}
+          key: sqlx-cli-${{ runner.os }}-${{ steps.sqlx.outputs.version }}-${{ steps.sqlx.outputs.featkey }}
 
       - name: Install sqlx-cli
         if: steps.sqlx-cache.outputs.cache-hit != 'true'
@@ -142,7 +142,6 @@ jobs:
 
   web:
     name: Web
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -164,7 +163,6 @@ jobs:
 
   docker:
     name: Docker
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
