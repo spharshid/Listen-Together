@@ -1,0 +1,30 @@
+# Rust
+/target/
+**/target/
+
+# Web
+node_modules/
+/web/dist/
+*.tsbuildinfo
+
+# Runtime data — the database is user data, never source
+/data/
+*.db
+*.db-shm
+*.db-wal
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Project documents are kept locally, not pushed
+.claude/module-context/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/

@@ -1,0 +1,54 @@
+/* Fonts are self-hosted from npm (Fontsource) and bundled into dist/.
+   No Google Fonts, no CDN: NFR-15.11 / NFR-15.12. */
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/space-grotesk';
+@import 'tailwindcss';
+
+/* Design tokens — mirror the custom properties in .claude/design/prototype.html.
+   Dark in both themes: aubergine night ground, coral for action and "now",
+   lilac marks Library. */
+@theme {
+  --color-ground: #17121c; /* --bg  */
+  --color-surface-1: #211a28; /* --s1  */
+  --color-surface-2: #2b2233; /* --s2  */
+  --color-surface-3: #3a2f44; /* --s3  */
+  --color-line: #3a2f44; /* --ln  */
+  --color-ink: #f3eef6; /* --ink */
+  --color-muted: #b3a8bc; /* --mu  */
+  --color-dim: #9a8ea3; /* --dim */
+  --color-accent: #ff7a59; /* --ac    coral */
+  --color-accent-hover: #ff9a7e; /* --ac2 */
+  --color-accent-ink: #1a0e0a; /* --acInk */
+  --color-library: #cdb8ff; /* --lib   lilac */
+  --color-library-ink: #1f1530; /* --libInk */
+  --color-ok: #7ee0b5; /* --ok  */
+  --color-gold: #ffc857; /* --gold */
+
+  --font-sans: 'Inter Variable', Inter, system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', 'Space Grotesk', 'Inter Variable', Inter, sans-serif;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-ground text-ink font-sans antialiased;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-semibold;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}

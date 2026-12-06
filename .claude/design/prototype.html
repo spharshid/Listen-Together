@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Listen Together</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE   A night-time listening room: calm, warm, confident. Clean surfaces, motion only where it means something.
+IDEA    The same moment on every device — the room is a shared clock, and everything visible follows it.
+PICTURE A spinning record and a live waveform that every listener shares; on the landing page, three devices moving in lockstep.
+COLOUR  Aubergine night #17121C, coral #FF7A59 for action and "now", lilac #CDB8FF marks Library. Dark in both themes.
+TYPE    Space Grotesk for titles, Inter for everything else. LAYOUT Three columns in the room, folding to tabs on a phone.
+*/
+:root{color-scheme:dark;--bg:#17121C;--s1:#211A28;--s2:#2B2233;--s3:#3A2F44;--ln:#3A2F44;--ink:#F3EEF6;--mu:#B3A8BC;--dim:#9A8EA3;--ac:#FF7A59;--ac2:#FF9A7E;--acInk:#1A0E0A;--lib:#CDB8FF;--libInk:#1F1530;--ok:#7EE0B5;--gold:#FFC857}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;font-weight:600;margin:0;line-height:1.08;text-wrap:balance}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+button:disabled{cursor:not-allowed;opacity:.5}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+a{color:var(--ac2)}
+ul,ol{list-style:none;margin:0;padding:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.row{display:flex;align-items:center;gap:12px}.between{justify-content:space-between}.wr{flex-wrap:wrap}.col{display:flex;flex-direction:column;gap:20px}
+.mu{color:var(--mu)}.dim{color:var(--dim)}.sm{font-size:13px}.xs{font-size:12px}.tnum{font-variant-numeric:tabular-nums}.b{font-weight:600}.grow{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--ln);font-weight:500;white-space:nowrap;transition:background .18s,border-color .18s,transform .12s}
+.btn:hover{background:var(--s2)}.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--acInk);font-weight:600}.btn.pri:hover{background:var(--ac2)}
+.btn.light{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600}
+.btn.danger{border-color:#7a3a46;color:#FFB4C0}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px;border-radius:10px}
+.btn.wide{width:100%}
+.ib{width:44px;height:44px;flex:none;display:inline-grid;place-items:center;border-radius:12px;border:1px solid var(--ln);transition:background .18s}
+.ib:hover{background:var(--s2)}.ib.s{width:36px;height:36px;border-radius:10px;border-color:transparent}
+.ib[aria-pressed=true]{color:var(--ac)}
+.card{background:var(--s1);border-radius:20px;padding:22px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;flex:none}
+.chip.lib{background:var(--lib);color:var(--libInk)}.chip.yt{border:1px solid #8E8298;padding:1px 9px}
+.chip.soft{background:var(--s2);color:var(--mu);font-weight:500}.chip.imm{border:1px solid var(--lib);color:var(--lib);padding:1px 9px}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mu)}
+.input{min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);font-size:16px;width:100%}
+.input:focus{border-color:var(--ac);outline:none}
+.seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--s2);flex-wrap:wrap}
+.seg button{flex:1;min-height:38px;border-radius:9px;color:var(--mu);font-size:14px;padding:0 12px;white-space:nowrap;transition:background .18s,color .18s}
+.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:var(--s3);color:var(--ink);font-weight:600}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--ln);transition:border-color .18s,background .18s}
+.opt:hover{background:var(--s2)}.opt[aria-checked=true]{border-color:var(--ac);background:var(--s2)}
+.opt .dot{width:18px;height:18px;border-radius:50%;border:2px solid #8E8298;flex:none;margin-top:2px;transition:all .18s}
+.opt[aria-checked=true] .dot{border:5px solid var(--ac);background:var(--ink)}
+.sw{width:50px;height:30px;border-radius:15px;padding:3px;background:var(--s3);display:flex;flex:none;transition:background .2s}
+.sw span{width:24px;height:24px;border-radius:50%;background:var(--ink);transition:transform .25s cubic-bezier(.2,.9,.3,1.25)}
+.sw[aria-pressed=true]{background:var(--ac)}.sw[aria-pressed=true] span{transform:translateX(20px)}
+.swrow{display:flex;align-items:center;gap:12px;justify-content:space-between;min-height:48px}
+input[type=range]{accent-color:var(--ac);width:100%;height:28px}
+.eqi{display:inline-flex;gap:2px;align-items:flex-end;height:12px}.eqi i{width:3px;height:12px;background:var(--ac);border-radius:1px;transform-origin:bottom;animation:eq .9s ease-in-out infinite}
+.eqi i:nth-child(2){animation-delay:-.3s}.eqi i:nth-child(3){animation-delay:-.6s}.eqi.off i{animation-play-state:paused;transform:scaleY(.3)}
+.live{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none;animation:breathe 2.4s ease-in-out infinite}
+.nav{position:sticky;top:0;z-index:20;background:rgba(23,18,28,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--ln)}
+.nav .wrap{min-height:64px;flex-wrap:wrap;padding-block:8px}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:17px;min-height:44px}
+.navlinks button{min-height:44px;padding:0 10px;color:var(--mu);border-radius:10px}.navlinks button:hover,.navlinks button[aria-current=page]{color:var(--ink)}
+.screen{animation:fadeUp .4s cubic-bezier(.2,.8,.3,1) both}
+.band{padding:clamp(32px,5vw,72px) 0}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(36px,5vw,58px);line-height:1.02}
+.hero p.lead{font-size:18px;color:var(--mu);margin:16px 0 24px;max-width:34em}
+.devices{position:relative;height:400px}
+.dev{position:absolute;background:var(--s1);border:1px solid var(--ln);border-radius:22px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.35);animation:fadeUp .7s both}
+.dev .bar{height:5px;border-radius:3px;background:var(--s3);overflow:hidden}.dev .bar i{display:block;height:100%;background:var(--ac);border-radius:3px}
+.dev .off{font-size:11px;color:var(--dim)}
+.syncline{position:absolute;left:8%;right:8%;top:50%;height:2px;background:repeating-linear-gradient(90deg,var(--ac) 0 8px,transparent 8px 16px);opacity:.35}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.step{display:flex;gap:14px}.step b{font-family:'Space Grotesk',sans-serif;font-size:28px;color:var(--ac);line-height:1}
+.src{border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.src.lib{background:var(--lib);color:var(--libInk)}.src.lib .mu{color:#4a3a66}
+.src.yt{border:1px solid var(--ln)}
+.src li{display:flex;gap:10px;align-items:baseline}
+.foot{border-top:1px solid var(--ln);padding:28px 0 40px;color:var(--dim);font-size:13px}
+.form-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:28px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:8px}
+.stepper{display:flex;align-items:center;gap:6px}.stepper span{min-width:42px;text-align:center;font-weight:600}
+.rtop{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;padding:12px max(2vw,14px);border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:15;background:rgba(23,18,28,.92);backdrop-filter:blur(10px)}
+.rtop h1{font-size:21px}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border-radius:999px;background:var(--s1);border:1px solid var(--ln);font-size:13px;white-space:nowrap}
+.room{display:grid;gap:18px;padding:18px max(2vw,14px) 40px;max-width:1520px;margin:0 auto;align-items:start}
+.room.l3{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(300px,.9fr)}
+.room.l2{grid-template-columns:minmax(0,1.1fr) minmax(320px,1fr)}
+.room.l1{grid-template-columns:minmax(0,1fr)}
+.np-top{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.art{flex:none;border-radius:14px;overflow:hidden;position:relative}
+.spin{transform-origin:50% 50%;animation:spin 7s linear infinite}.spin.paused{animation-play-state:paused}
+.np-title{font-size:clamp(28px,3vw,38px);margin:6px 0 2px}
+.wave-wrap{position:relative;margin-top:18px;height:64px;cursor:pointer}
+.wave{width:100%;height:64px;display:block}
+.ndot{position:absolute;top:-6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--lib);border:2px solid var(--s1);transition:transform .15s}
+.ndot:hover,.ndot:focus-visible{transform:scale(1.5)}
+.ctrls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.play{width:56px;height:56px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none;transition:transform .15s}
+.play:hover{transform:scale(1.05)}
+.vote{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--s2);animation:fadeUp .3s both}
+.vbar{height:6px;border-radius:3px;background:var(--s3);overflow:hidden;margin:8px 0 4px}.vbar i{display:block;height:100%;background:var(--ac);transition:width .4s}
+.vis-wrap{margin-top:18px;height:84px;border-radius:14px;background:var(--bg);position:relative;overflow:hidden}
+.vis{width:100%;height:84px;display:block}
+.vis-note{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:0 16px}
+.vis-off{height:100%;display:flex;align-items:center;gap:12px;padding:0 16px;font-size:13px;color:var(--mu)}
+.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.preset{text-align:left;padding:12px;border-radius:14px;border:1px solid var(--ln);transition:all .18s}
+.preset:hover{background:var(--s2)}.preset[aria-pressed=true]{border-color:var(--ac);background:var(--s2)}
+.preset .n{font-weight:600}.preset .d{font-size:12px;color:var(--mu);margin-top:2px}
+.note{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:14px;background:var(--s2);font-size:14px}
+.qi{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--ln);animation:fadeUp .3s both}
+.qi .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qi .m{font-size:13px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qi .n{width:18px;color:var(--dim);font-size:13px;flex:none}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--s2);margin-bottom:14px;overflow-x:auto}
+.tabs button{flex:1 0 auto;min-height:40px;padding:0 12px;border-radius:9px;color:var(--mu);font-size:14px;white-space:nowrap;position:relative}
+.tabs button[aria-selected=true]{background:var(--s3);color:var(--ink);font-weight:600}
+.badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ac);color:var(--acInk);font-size:11px;font-weight:700;margin-left:6px}
+.chatlist{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow-y:auto;padding-right:4px;scroll-behavior:smooth}
+.msg{animation:fadeUp .3s both;position:relative}.msg .w{font-weight:600;font-size:14px}.msg .tx{color:#E6DEEB;overflow-wrap:anywhere}
+.msg .rep{position:absolute;right:0;top:0;opacity:0;transition:opacity .15s}.msg:hover .rep,.msg .rep:focus-visible{opacity:1}
+.sys{font-size:12px;color:var(--dim);text-align:center;animation:fadeIn .4s both}
+.react{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.react button{width:44px;height:44px;border-radius:12px;border:1px solid var(--ln);font-size:20px;transition:transform .12s,background .15s}
+.react button:hover{background:var(--s2)}.react button:active{transform:scale(.88)}
+.person{display:flex;align-items:center;gap:10px;min-height:52px;border-top:1px solid var(--ln);animation:fadeUp .3s both}
+.dupe{font-size:11px;font-weight:600;color:var(--mu);border:1px solid var(--ln);border-radius:6px;padding:0 5px;margin-left:6px}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.fx span{position:absolute;font-size:30px;animation:floatUp 3.6s cubic-bezier(.25,.6,.3,1) forwards;filter:drop-shadow(0 6px 12px rgba(0,0,0,.4))}
+.ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px}
+.ov-bg{position:absolute;inset:0;background:rgba(10,7,12,.72);animation:fadeIn .2s both}
+.sheet{position:relative;width:min(640px,100%);max-height:calc(100vh - 32px);overflow-y:auto;background:var(--s1);border:1px solid var(--ln);border-radius:22px;padding:24px;animation:popIn .25s cubic-bezier(.2,.9,.3,1.1) both}
+.sheet.narrow{width:min(440px,100%)}
+.sheet h2{font-size:24px}
+.res{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--ln);animation:fadeUp .3s both}
+.alt{margin:-4px 0 6px 52px;padding:8px 12px;border-radius:10px;background:var(--s2);font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.toasts{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;width:min(520px,calc(100% - 32px))}
+.toast{background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;font-size:14px;font-weight:500;box-shadow:0 12px 30px rgba(0,0,0,.4);animation:fadeUp .3s both}
+.banner{display:flex;gap:12px;align-items:center;padding:10px max(2vw,14px);background:var(--s2);border-bottom:1px solid var(--ln);font-size:14px;animation:fadeIn .3s both}
+.ring{position:relative;width:180px;height:180px;display:grid;place-items:center;margin:0 auto}
+.ring i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--ac);animation:pulseRing 2.4s cubic-bezier(.2,.6,.3,1) infinite}
+.ring i:nth-child(2){animation-delay:.8s}.ring i:nth-child(3){animation-delay:1.6s}
+.ring b{width:96px;height:96px;border-radius:50%;background:var(--s2);display:grid;place-items:center;font-family:'Space Grotesk',sans-serif;font-size:34px}
+.rcard{display:flex;flex-direction:column;gap:12px;transition:transform .2s,background .2s}.rcard:hover{transform:translateY(-3px)}
+.feature{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center;background:var(--ac);color:var(--acInk);border-radius:22px;padding:clamp(22px,3vw,36px)}
+.feature .mu{color:#5a2a1c}
+.meter{height:10px;border-radius:5px;background:var(--s3);overflow:hidden}.meter i{display:block;height:100%;background:var(--ac);transition:width .5s}
+pre{margin:0;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:14px;overflow-x:auto;font:13px/1.55 ui-monospace,Consolas,monospace;color:#E6DEEB}
+.state{display:flex;flex-direction:column;gap:10px}
+.state .ico{width:40px;height:40px;border-radius:12px;background:var(--s2);display:grid;place-items:center}
+.hrow{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.tl{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--ln);font-size:14px}
+.screens-btn{position:fixed;right:16px;bottom:16px;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.4);background:var(--s1)}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popIn{from{opacity:0;transform:scale(.95) translateY(8px)}to{opacity:1;transform:none}}
+@keyframes breathe{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.75)}}
+@keyframes eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes floatUp{0%{opacity:0;transform:translate(0,0) scale(.5)}12%{opacity:1;transform:translate(var(--dx),-36px) scale(1.15)}100%{opacity:0;transform:translate(var(--dx2),-300px) scale(.9)}}
+@keyframes pulseRing{0%{transform:scale(.55);opacity:.8}100%{transform:scale(1.25);opacity:0}}
+@keyframes slideL{from{transform:translateX(18px);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:900px){.hero,.form-grid,.feature{grid-template-columns:minmax(0,1fr)}.devices{height:340px}.grid3{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.grid2{grid-template-columns:minmax(0,1fr)}.navlinks{order:3;width:100%;overflow-x:auto}.presets{grid-template-columns:minmax(0,1fr)}.rtop .hide-s{display:none}.screens-btn{bottom:auto;top:auto;left:auto;right:12px;bottom:12px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="app"><p style="padding:40px;font-family:sans-serif;color:#B3A8BC">Loading Listen Together…</p></div>
+<div id="ov"></div>
+<div class="fx" id="fx" aria-hidden="true"></div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<button class="btn sm screens-btn" data-act="index" type="button">All screens</button>
+<script>
+{
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+const clock = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const uid = () => Math.random().toString(36).slice(2, 9);
+const dpr = Math.min(2, window.devicePixelRatio || 1);
+const LOGO = '<svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="#FF7A59" stroke-width="3"/><circle cx="19" cy="11" r="9" fill="none" stroke="#CDB8FF" stroke-width="3"/></svg>';
+const I = {
+  play: '<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 3l12 7-12 7z"/></svg>',
+  pause: '<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="4" y="3" width="4.5" height="14" rx="1"/><rect x="11.5" y="3" width="4.5" height="14" rx="1"/></svg>',
+  next: '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 2l9 6-9 6z"/><rect x="12" y="2" width="2.5" height="12"/></svg>',
+  restart: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.5M3 2v3h3"/></svg>',
+  heart: f => '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="' + (f ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.8"><path d="M9 15.5S2 11.3 2 6.6A3.6 3.6 0 0 1 9 5a3.6 3.6 0 0 1 7 1.6c0 4.7-7 8.9-7 8.9z"/></svg>',
+  share: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 2v9M4 6l4-4 4 4M2 11v3h12v-3"/></svg>',
+  shield: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 1.5l5.5 2v4.2c0 3.3-2.4 5.8-5.5 6.8-3.1-1-5.5-3.5-5.5-6.8V3.5z"/></svg>',
+  leave: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 3H3v10h3M10 5l3 3-3 3M13 8H6"/></svg>',
+  x: '<svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>',
+  up: '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 11V3M3 7l4-4 4 4"/></svg>',
+  info: '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#CDB8FF" stroke-width="1.8" aria-hidden="true" style="flex:none"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6v.5" stroke-linecap="round"/></svg>',
+  crown: '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#FFC857" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 11.5h11l1-7-3.5 2.5L7 2 4 7 .5 4.5z"/></svg>',
+  flag: '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2.5 13V1.5M2.5 2h8l-1.5 3 1.5 3h-8"/></svg>',
+  dots: '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg>'
+};
+const PAL = ['#CDB8FF', '#FF7A59', '#FFC857', '#7EE0B5', '#9FB4FF', '#FF9EC7'];
+
+/* ---------- catalogue (sample) ---------- */
+const CAT = [
+  {id:'t1', t:'Sundown Static', a:'Kite Parade', d:222, src:'lib', bpm:88, key:57, minor:1, prog:0, c:0, norm:.82},
+  {id:'t2', t:'Neon Ghara', a:'Ritu & The Static', d:245, src:'yt', bpm:104, key:50, minor:0, prog:1, c:1, norm:1},
+  {id:'t3', t:'Half Light', a:'Moss Ellery', d:198, src:'lib', bpm:76, key:55, minor:1, prog:2, c:2, norm:.95},
+  {id:'t4', t:'Terminal 4 (Slowed)', a:'Yuse', d:301, src:'yt', bpm:70, key:53, minor:1, prog:3, c:4, norm:1},
+  {id:'t5', t:'Bombil Blues', a:'The Koli Set', d:235, src:'lib', bpm:96, key:52, minor:0, prog:1, c:3, norm:.88},
+  {id:'t6', t:'Paper Moon FM', a:'Odile', d:262, src:'yt', bpm:84, key:57, minor:0, prog:0, c:5, norm:1},
+  {id:'t7', t:'Late Bus', a:'Wale Aduke', d:187, src:'lib', bpm:110, key:54, minor:1, prog:3, c:1, norm:.78},
+  {id:'t8', t:'Cassette Sea', a:'Hinoki', d:374, src:'lib', bpm:72, key:50, minor:1, prog:2, c:4, norm:1},
+  {id:'t9', t:'Two Rupee Sunset', a:'Meera Vaz', d:214, src:'yt', bpm:98, key:55, minor:0, prog:1, c:2, norm:1},
+  {id:'t10', t:'Glasshouse Drive', a:'Nocturne Bureau', d:256, src:'lib', bpm:118, key:52, minor:1, prog:0, c:0, norm:.8},
+  {id:'t11', t:'Slow Monsoon', a:'Aditi Reyes', d:229, src:'yt', bpm:80, key:53, minor:0, prog:2, c:3, norm:1},
+  {id:'t12', t:'Radio Silence, Kind Of', a:'Bell Tower Nine', d:248, src:'lib', bpm:90, key:57, minor:1, prog:3, c:5, norm:.9},
+  {id:'t13', t:'Neon Ghara', a:'Ritu & The Static', d:245, src:'lib', bpm:104, key:50, minor:0, prog:1, c:1, norm:.86}
+];
+const ALT = {t2:'t13'};
+const OTHERS = ['Aarav', 'Priya', 'Rohan', 'Mika', 'Leo'];
+const PRE = {
+  deep: {name:'Deep field', desc:'Wide and spacious. The one to try first, on headphones.', decay:2.4, wet:.5, width:1},
+  concert: {name:'Concert', desc:'A large hall around you, a little back from the stage.', decay:3.4, wet:.62, width:.65},
+  studio: {name:'Studio', desc:'Close and precise. The gentlest place to start.', decay:.5, wet:.22, width:.3},
+  chill: {name:'Chill', desc:'Softer edges and a gentle room, easy for hours.', decay:1.6, wet:.42, width:.5, soft:1}
+};
+
+/* ---------- state ---------- */
+const S = {
+  screen:'home', overlay:null, myName:'Asha', isHost:true, layout:'3',
+  room:{name:'Friday Night Rotation', code:'K7Q-4MX', access:'open', democratic:false, limit:12, listed:false, guestQueue:true, skipVote:true, autoContinue:true, nearby:false},
+  people:[], waiting:[],
+  playing:true, curId:'t1', curBy:'Priya', base:74, t0:performance.now(),
+  queue:[], chat:[], notes:{}, vote:null, unread:0,
+  imm:true, preset:'deep', intensity:60, eq:{bass:2, vocal:0, treble:1}, comfort:{crossfade:true, normalise:true, night:false}, volume:80,
+  libraryOn:true, ytKey:true, quotaUsed:38, quotaOut:false,
+  tab:'chat', search:{q:'', src:'all', done:false},
+  favs:['t3', 't10'], histTab:'sessions', filter:'All', audio:false, sync:14, joinName:'Mika',
+  create:{name:'Flat 3B Kitchen', you:'Asha', access:'open', mode:'host', limit:12, listed:false},
+  confirm:null, waitSecs:0, banner:null, party:5400,
+  hist:[
+    {id:'h1', room:'Friday Night Rotation', when:'Last Friday · 21:04', len:'3 h 12 min', peak:9, badge:'Late-night lo-fi', open:false,
+      tracks:[['Cassette Sea','Hinoki','lib'],['Paper Moon FM','Odile','yt'],['Late Bus','Wale Aduke','lib',1],['Slow Monsoon','Aditi Reyes','yt'],['Half Light','Moss Ellery','lib']]},
+    {id:'h2', room:'Flat 3B Kitchen', when:'Sunday · 12:40', len:'1 h 05 min', peak:4, badge:'Sunday slow', open:false,
+      tracks:[['Bombil Blues','The Koli Set','lib'],['Two Rupee Sunset','Meera Vaz','yt'],['Radio Silence, Kind Of','Bell Tower Nine','lib']]},
+    {id:'h3', room:'Monsoon Party', when:'14 Nov · 19:30', len:'2 h 40 min', peak:17, badge:'Monsoon Bollywood', open:false,
+      tracks:[['Neon Ghara','Ritu & The Static','yt'],['Slow Monsoon','Aditi Reyes','yt',1],['Two Rupee Sunset','Meera Vaz','yt']]}
+  ]
+};
+const track = id => CAT.find(t => t.id === id) || CAT[0];
+const cur = () => track(S.curId);
+const isLib = t => t.src === 'lib' && S.libraryOn && !S.room.listed;
+const pos = () => S.playing ? S.base + (performance.now() - S.t0) / 1000 : S.base;
+const setPos = p => { S.base = p; S.t0 = performance.now(); };
+const setPlaying = v => { S.base = pos(); S.t0 = performance.now(); S.playing = v; };
+const canControl = () => S.isHost || S.room.democratic;
+const hostName = () => (S.people.find(p => p.role === 'host') || {name:'the host'}).name;
+const ytAvailable = () => S.ytKey && !S.quotaOut;
+
+function setPeople(asHost, myName) {
+  S.isHost = asHost; S.myName = myName;
+  const base = OTHERS.map((n, i) => ({id:'p' + i, name:n, role:(!asHost && i === 0) ? 'host' : '', st: i === 4 ? 'away' : i === 3 ? 'idle' : 'listening', muted:false}));
+  const me = {id:'me', name:myName, role: asHost ? 'host' : '', st:'listening', muted:false, me:true};
+  S.people = asHost ? [me].concat(base) : base.concat([me]);
+}
+function label(p) {
+  const same = S.people.filter(x => x.name.trim().toLowerCase() === p.name.trim().toLowerCase());
+  if (same.length < 2) return {name:p.name, tag:''};
+  return {name:p.name, tag:String(same.indexOf(p) + 1)};
+}
+function personHTML(p) { const l = label(p); return esc(l.name) + (l.tag ? '<span class="dupe" title="Two people share this name">#' + l.tag + '</span>' : ''); }
+function seedRoom() {
+  setPeople(true, 'Asha');
+  S.queue = [{id:uid(), tid:'t2', by:'Rohan'}, {id:uid(), tid:'t5', by:'Mika'}, {id:uid(), tid:'t8', by:'Priya'}, {id:uid(), tid:'t3', by:'', auto:true}];
+  S.chat = [
+    {id:uid(), sys:1, text:'Leo joined the room'},
+    {id:uid(), pid:'p1', text:'ok this one is the whole evening sorted', time:'21:34'},
+    {id:uid(), pid:'p2', text:'no notes. none.', time:'21:35'},
+    {id:uid(), sys:1, text:'Mika added Bombil Blues · Library'},
+    {id:uid(), pid:'p3', text:'deep field on this is unreal', time:'21:38'}
+  ];
+  S.notes = {t1:[{at:24, who:'Rohan', text:'the bass drops out here and it gets me every time'}, {at:88, who:'Mika', text:'this is the bit I was talking about'}, {at:161, who:'Priya', text:'putting this on the walk home tomorrow'}]};
+  S.waiting = [];
+}
+
+/* ---------- audio engine: generated demo music through the real immersive chain ---------- */
+const A = {ctx:null, n:{}, timer:null, nextT:0, step:0, noise:null, ir:''};
+function makeIR(ctx, dur, soft) {
+  const len = Math.floor(ctx.sampleRate * dur), b = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let lp = 0; const k = soft ? .22 : .6;
+    for (let i = 0; i < len; i++) { lp += ((Math.random() * 2 - 1) - lp) * k; d[i] = lp * Math.pow(1 - i / len, 2.6); } }
+  return b;
+}
+function audioInit() {
+  if (A.ctx) { if (A.ctx.state === 'suspended' && A.ctx.resume) A.ctx.resume(); return true; }
+  const C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
+  let ctx; try { ctx = new C(); } catch (e) { return false; }
+  A.ctx = ctx; const n = A.n, G = () => ctx.createGain();
+  n.bus = G(); n.bus.gain.value = .5; n.norm = G(); n.direct = G();
+  n.bass = ctx.createBiquadFilter(); n.bass.type = 'lowshelf'; n.bass.frequency.value = 150;
+  n.voc = ctx.createBiquadFilter(); n.voc.type = 'peaking'; n.voc.frequency.value = 1800; n.voc.Q.value = .8;
+  n.tre = ctx.createBiquadFilter(); n.tre.type = 'highshelf'; n.tre.frequency.value = 5500;
+  n.dry = G(); n.dry.channelCount = 2; n.dry.channelCountMode = 'explicit'; n.dry.channelInterpretation = 'speakers';
+  n.split = ctx.createChannelSplitter(2); n.merge = ctx.createChannelMerger(2); n.haas = ctx.createDelay(.05);
+  n.conv = ctx.createConvolver(); n.wet = G(); n.comp = ctx.createDynamicsCompressor();
+  n.master = G(); n.master.gain.value = 0; n.vol = G();
+  n.an = ctx.createAnalyser(); n.an.fftSize = 128; n.an.smoothingTimeConstant = .82;
+  n.bus.connect(n.norm); n.norm.connect(n.bass); n.bass.connect(n.voc); n.voc.connect(n.tre);
+  n.tre.connect(n.dry); n.tre.connect(n.conv); n.conv.connect(n.wet);
+  n.dry.connect(n.split); n.split.connect(n.merge, 0, 0); n.split.connect(n.haas, 1); n.haas.connect(n.merge, 0, 1);
+  n.merge.connect(n.comp); n.wet.connect(n.comp); n.comp.connect(n.master);
+  n.bus.connect(n.direct); n.direct.connect(n.master);
+  n.master.connect(n.vol); n.vol.connect(n.an); n.an.connect(ctx.destination);
+  const nb = ctx.createBuffer(1, Math.floor(ctx.sampleRate * .5), ctx.sampleRate), nd = nb.getChannelData(0);
+  for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  A.noise = nb; applyAudio(); return true;
+}
+function applyAudio() {
+  if (!A.ctx) return;
+  const n = A.n, t = A.ctx.currentTime, c = cur(), lib = isLib(c), P = PRE[S.preset];
+  const set = (p, v) => p.setTargetAtTime(v, t, .08);
+  set(n.norm.gain, lib ? (S.comfort.normalise ? c.norm : 1) : 0);
+  set(n.direct.gain, lib ? 0 : 1);
+  set(n.bass.gain, S.eq.bass); set(n.voc.gain, S.eq.vocal); set(n.tre.gain, S.eq.treble);
+  const amt = S.imm ? S.intensity / 100 : 0;
+  set(n.wet.gain, P.wet * amt); set(n.dry.gain, 1 - P.wet * amt * .35); set(n.haas.delayTime, P.width * amt * .018);
+  if (A.ir !== S.preset) { n.conv.buffer = makeIR(A.ctx, P.decay, P.soft); A.ir = S.preset; }
+  const night = S.comfort.night && lib;
+  set(n.comp.threshold, night ? -34 : 0); set(n.comp.ratio, night ? 8 : 1); set(n.comp.knee, night ? 12 : 0);
+  set(n.vol.gain, S.volume / 100 * .9);
+}
+const SCALE = {min:[0,2,3,5,7,8,10], maj:[0,2,4,5,7,9,11]};
+const PROGS = [[0,5,3,4], [0,3,4,4], [5,3,0,4], [0,4,5,3]];
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+function chordOf(t, deg) { const sc = t.minor ? SCALE.min : SCALE.maj; return [0, 2, 4].map(o => { const d = deg + o; return t.key + sc[d % 7] + 12 * Math.floor(d / 7); }); }
+function voice(type, f, t0, dur, g, o) {
+  o = o || {}; const c = A.ctx, osc = c.createOscillator(), e = c.createGain(); osc.type = type; osc.frequency.value = f;
+  let last = osc; if (o.cut) { const fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = o.cut; osc.connect(fl); last = fl; }
+  last.connect(e);
+  if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = o.pan || 0; e.connect(p); p.connect(A.n.bus); } else e.connect(A.n.bus);
+  const att = o.att || .01; e.gain.setValueAtTime(0, t0); e.gain.linearRampToValueAtTime(g, t0 + att); e.gain.setTargetAtTime(0, t0 + Math.max(att, dur * .7), dur * .15 + .02);
+  osc.start(t0); osc.stop(t0 + dur + 1);
+}
+function kick(t0) { const c = A.ctx, o = c.createOscillator(), e = c.createGain(); o.frequency.setValueAtTime(130, t0); o.frequency.exponentialRampToValueAtTime(42, t0 + .18); e.gain.setValueAtTime(.0001, t0); e.gain.exponentialRampToValueAtTime(.6, t0 + .005); e.gain.exponentialRampToValueAtTime(.0001, t0 + .32); o.connect(e); e.connect(A.n.bus); o.start(t0); o.stop(t0 + .36); }
+function hat(t0, g, pan) { const c = A.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), e = c.createGain(); s.buffer = A.noise; f.type = 'highpass'; f.frequency.value = 7500; e.gain.setValueAtTime(g, t0); e.gain.exponentialRampToValueAtTime(.0001, t0 + .06); s.connect(f); f.connect(e); if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; e.connect(p); p.connect(A.n.bus); } else e.connect(A.n.bus); s.start(t0, Math.random() * .4, .08); }
+function playStep(i, t0) {
+  const t = cur(), bar = Math.floor(i / 16), s = i % 16, ch = chordOf(t, PROGS[t.prog][bar % 4]), spb = 60 / t.bpm;
+  if (s === 0) ch.forEach((m, k) => { voice('sawtooth', hz(m), t0, spb * 4 * .98, .045, {pan:(k - 1) * .5, cut:950, att:.35}); voice('sawtooth', hz(m) * 1.006, t0, spb * 4 * .98, .03, {pan:(1 - k) * .4, cut:900, att:.4}); });
+  if (s === 0 || s === 8 || (t.bpm < 100 && s === 12 && bar % 2)) kick(t0);
+  if (s % 4 === 2) hat(t0, .08, s % 8 === 2 ? -.3 : .3);
+  if (s === 0 || s === 7 || s === 10) voice('triangle', hz(ch[0] - 24), t0, spb * .9, .22, {att:.01, cut:600});
+  if (s % 2 === 0 && (i * 7 + bar * 3) % 5 < 3) { const m = ch[((i / 2) % 3) | 0] + 12 + (s >= 8 ? 12 : 0); voice('triangle', hz(m), t0, spb * .45, .055, {att:.005, pan:Math.sin(i) * .6}); }
+}
+function schedStart() { if (!A.ctx || A.timer) return; A.nextT = A.ctx.currentTime + .06; A.timer = setInterval(() => { const c = A.ctx; while (A.nextT < c.currentTime + .15) { playStep(A.step, A.nextT); A.nextT += 60 / cur().bpm / 4; A.step++; } }, 30); }
+function schedStop() { clearInterval(A.timer); A.timer = null; }
+const audible = () => S.audio && S.playing && S.screen === 'room';
+function audioState() {
+  if (!A.ctx) return; const g = A.n.master.gain, t = A.ctx.currentTime, on = audible();
+  g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(on ? 1 : 0, t + .25);
+  if (on) schedStart(); else setTimeout(() => { if (!audible()) schedStop(); }, 300);
+}
+function audioTrackChange() {
+  if (!A.ctx || !S.audio) return;
+  const g = A.n.master.gain, t = A.ctx.currentTime, xf = S.comfort.crossfade ? 1.4 : .08;
+  g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + xf / 2);
+  setTimeout(() => { schedStop(); A.step = 0; applyAudio(); if (audible()) { schedStart(); const t2 = A.ctx.currentTime; g.cancelScheduledValues(t2); g.setValueAtTime(0, t2); g.linearRampToValueAtTime(1, t2 + xf / 2); } }, xf * 500);
+}
+function startAudio() { if (audioInit()) { S.audio = true; applyAudio(); audioState(); } else toast('This browser can’t play the demo sound — everything else still works.'); }
+
+/* ---------- toasts, chat, system lines ---------- */
+function toast(msg) { const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; $('#toasts').appendChild(el); setTimeout(() => { el.style.transition = 'opacity .3s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 320); }, 3600); }
+function pushChat(m) {
+  S.chat.push(Object.assign({id:uid()}, m)); S.chat = S.chat.slice(-60);
+  if (S.screen !== 'room') return;
+  if (document.getElementById('p-chatlist')) { paint('chatlist'); scrollChat(); }
+  else { S.unread++; const b = document.getElementById('unread'); if (b) { b.textContent = S.unread; b.hidden = false; } }
+}
+const sys = text => pushChat({sys:1, text});
+function scrollChat() { const el = document.getElementById('p-chatlist'); if (el) el.scrollTop = el.scrollHeight; }
+function spawn(ch) {
+  const np = document.getElementById('p-np'), fx = $('#fx'); if (!fx) return;
+  const r = np ? np.getBoundingClientRect() : {left:innerWidth * .3, width:innerWidth * .4, bottom:innerHeight * .7};
+  const s = document.createElement('span'); s.textContent = ch;
+  s.style.left = (r.left + r.width * (.25 + Math.random() * .6)) + 'px';
+  s.style.top = Math.max(80, Math.min(innerHeight - 60, r.bottom - 80)) + 'px';
+  s.style.setProperty('--dx', (Math.random() * 60 - 30) + 'px'); s.style.setProperty('--dx2', (Math.random() * 140 - 70) + 'px');
+  s.style.fontSize = (24 + Math.random() * 16) + 'px';
+  fx.appendChild(s); setTimeout(() => s.remove(), 3800);
+}
+
+/* ---------- shared bits ---------- */
+const chip = lib => lib ? '<span class="chip lib">Library</span>' : '<span class="chip yt">YouTube</span>';
+function art(t, size, spinning) {
+  return '<svg class="art" width="' + size + '" height="' + size + '" viewBox="0 0 100 100" role="img" aria-label="Cover for ' + esc(t.t) + '"><rect width="100" height="100" fill="' + PAL[t.c] + '"/>' +
+    '<g class="spin' + (spinning ? '' : ' paused') + '"><circle cx="50" cy="50" r="38" fill="#17121C"/><circle cx="50" cy="50" r="31" fill="none" stroke="#3A2F44" stroke-width=".8"/><circle cx="50" cy="50" r="24" fill="none" stroke="#3A2F44" stroke-width=".8"/>' +
+    '<circle cx="50" cy="50" r="11" fill="' + PAL[(t.c + 2) % PAL.length] + '"/><rect x="49" y="40" width="2" height="6" fill="#17121C" opacity=".5"/><circle cx="50" cy="50" r="1.6" fill="#17121C"/></g></svg>';
+}
+function nav(active) {
+  const l = (go, txt) => '<button type="button" data-go="' + go + '"' + (active === go ? ' aria-current="page"' : '') + '>' + txt + '</button>';
+  return '<header class="nav"><div class="wrap row between"><button type="button" class="logo" data-go="home" aria-label="Listen Together home">' + LOGO + '<span>Listen Together</span></button>' +
+    '<nav class="row navlinks" style="gap:2px" aria-label="Main">' + l('public', 'Public rooms') + l('history', 'Your listening') + l('instance', 'This instance') + l('states', 'Messages') + '</nav>' +
+    '<div class="row" style="gap:8px"><button type="button" class="btn sm" data-go="join">Join</button><button type="button" class="btn sm pri" data-go="create">Start a room</button></div></div></header>';
+}
+const footer = () => '<footer class="foot"><div class="wrap row between wr"><span>Free and open source · runs as one program on your own machine · no account needed to listen</span><span>Sample rooms, people and songs. Demo music is generated in your browser.</span></div></footer>';
+
+/* ---------- screens ---------- */
+const V = {};
+V.home = () => {
+  const t = cur(), p = Math.min(100, pos() / t.d * 100);
+  const dev = (style, w, lab, off, big) => '<div class="dev" style="' + style + ';width:' + w + 'px"><div class="row between xs dim"><span>' + lab + '</span><span class="off">' + off + '</span></div>' +
+    '<div class="row" style="margin:12px 0;gap:12px">' + art(t, big ? 64 : 46, S.playing) + '<div style="min-width:0"><div class="b" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(t.t) + '</div><div class="xs mu">' + esc(t.a) + '</div></div></div>' +
+    '<div class="bar"><i class="hp" style="width:' + p + '%"></i></div><div class="row between xs dim tnum" style="margin-top:6px"><span class="hp-t">' + fmt(pos()) + '</span><span class="eqi' + (S.playing ? '' : ' off') + '"><i></i><i></i><i></i></span></div></div>';
+  return nav('home') + '<main class="screen"><section class="band"><div class="wrap hero"><div>' +
+    '<h1>Listen together, in perfect sync.</h1><p class="lead">Start a room, share the link, and everyone hears the same moment — on any phone or laptop. No sign-up, no app, nothing to pay.</p>' +
+    '<div class="row wr"><button type="button" class="btn pri" data-go="create" style="min-height:52px;padding:0 24px;font-size:16px">Start a room</button>' +
+    '<form data-form="code" class="row" style="gap:8px"><label for="h-code" class="vh">Room code</label><input id="h-code" class="input" placeholder="Room code" style="width:150px;letter-spacing:.06em" autocomplete="off"><button class="btn" type="submit">Join</button></form></div>' +
+    '<div class="row wr sm mu" style="margin-top:22px;gap:18px"><span class="row" style="gap:8px"><span class="live"></span>3 rooms live on this server</span><span>Within 30 ms on Library tracks</span></div></div>' +
+    '<div class="devices" aria-label="Three devices playing the same moment"><div class="syncline"></div>' +
+    dev('left:0;top:40px;animation-delay:.05s', 230, 'Priya’s phone', '+4 ms') + dev('left:22%;top:150px;z-index:2;animation-delay:.15s', 300, 'Living-room laptop', '0 ms', 1) + dev('right:0;top:20px;animation-delay:.25s', 220, 'Rohan’s phone', '−7 ms') +
+    '</div></div></section>' +
+    '<section class="band" style="padding-top:0"><div class="wrap"><h2 style="font-size:30px;margin-bottom:8px">Two places your music comes from</h2><p class="mu" style="margin-bottom:22px;max-width:44em">Every song shows where it’s playing from, because that decides what the room can do with it.</p><div class="grid2">' +
+    '<div class="src lib"><span class="chip" style="background:var(--libInk);color:var(--lib);align-self:flex-start">Library</span><h3 style="font-size:24px">Your own music, from this server</h3><ul class="stack"><li>◆ <span>Immersive sound — spatial presets, your own equaliser, a visualiser that really listens</span></li><li>◆ <span>Held within about 30 ms across every device</span></li><li>◆ <span>Search as much as you like</span></li></ul></div>' +
+    '<div class="src yt"><span class="chip yt" style="align-self:flex-start">YouTube</span><h3 style="font-size:24px">Almost any song, through YouTube’s player</h3><ul class="stack mu"><li>◆ <span>The biggest catalogue there is, new releases included</span></li><li>◆ <span>Held within about 250 ms — YouTube’s player allows no finer control</span></li><li>◆ <span>No website can process its sound, so immersive sound sits these out</span></li></ul></div></div></div></section>' +
+    '<section class="band" style="padding-top:0"><div class="wrap grid3">' +
+    '<div class="step"><b>1</b><div><h3 style="font-size:18px">Start a room</h3><p class="mu sm">Name it, choose who can join and who controls the music.</p></div></div>' +
+    '<div class="step"><b>2</b><div><h3 style="font-size:18px">Share it</h3><p class="mu sm">A link, a six-letter code, or a QR square for the people beside you.</p></div></div>' +
+    '<div class="step"><b>3</b><div><h3 style="font-size:18px">Listen</h3><p class="mu sm">Late joiners land on the exact moment. Drop out and you rejoin in time.</p></div></div></div></section></main>' + footer();
+};
+V.create = () => {
+  const c = S.create, opt = (k, v, title, desc) => '<button type="button" class="opt" role="radio" aria-checked="' + (c[k] === v) + '" data-act="cset" data-k="' + k + '" data-v="' + v + '"><span class="dot"></span><span><span class="b">' + title + '</span><span class="sm mu" style="display:block">' + desc + '</span></span></button>';
+  return nav('create') + '<main class="screen band"><div class="wrap form-grid"><form data-form="create" class="col" style="gap:22px">' +
+    '<div><h1 style="font-size:40px">Start a room</h1><p class="mu" style="margin-top:8px">Takes ten seconds. You can change everything later from host tools.</p></div>' +
+    '<div class="grid2"><label class="field">Room name<input class="input" data-in="cname" value="' + esc(c.name) + '" maxlength="40" required></label><label class="field">Your name<input class="input" data-in="cyou" value="' + esc(c.you) + '" maxlength="24" required></label></div>' +
+    '<fieldset style="border:0;margin:0;padding:0" class="stack" role="radiogroup"><legend class="sm mu" style="padding:0;margin-bottom:8px">Who can join</legend>' + opt('access', 'open', 'Anyone with the link', 'They join straight away.') + opt('access', 'approval', 'Ask me first', 'You let each person in.') + opt('access', 'locked', 'Locked', 'Nobody new until you unlock it.') + '</fieldset>' +
+    '<fieldset style="border:0;margin:0;padding:0" role="radiogroup"><legend class="sm mu" style="padding:0;margin-bottom:8px">Who controls the music</legend><div class="grid2">' + opt('mode', 'host', 'Just me', 'You play, pause and skip.') + opt('mode', 'democratic', 'Everyone', 'Anyone can, and skips go to a vote.') + '</div></fieldset>' +
+    '<div class="card" style="padding:16px 18px;background:var(--s2)"><div class="swrow"><span><span class="b">Guest limit</span><span class="sm mu" style="display:block">The room stops admitting people at this number.</span></span><span class="stepper"><button type="button" class="ib s" data-act="climit" data-d="-1" aria-label="Fewer guests">−</button><span class="tnum" id="c-limit">' + c.limit + '</span><button type="button" class="ib s" data-act="climit" data-d="1" aria-label="More guests">+</button></span></div>' +
+    '<div class="swrow" style="border-top:1px solid var(--ln);margin-top:8px;padding-top:8px"><span><span class="b">List publicly</span><span class="sm mu" style="display:block">Public rooms play YouTube only — this server’s library is never listed.</span></span><button type="button" class="sw" aria-pressed="' + c.listed + '" aria-label="List publicly" data-act="clisted"><span></span></button></div></div>' +
+    '<button class="btn pri" type="submit" style="min-height:54px;font-size:16px">Create room</button><p class="xs dim" style="text-align:center;margin-top:-10px">Temporary rooms end 30 minutes after everyone leaves. Keeping a room needs an account.</p></form>' +
+    '<aside class="card col" style="gap:14px;position:sticky;top:84px"><div class="xs dim">What people will see</div><h2 id="c-prev" style="font-size:28px">' + esc(c.name) + '</h2><div class="sm mu" id="c-host">Hosted by ' + esc(c.you) + '</div>' +
+    '<div class="row" style="gap:16px;align-items:flex-start"><canvas class="qr" width="168" height="168" style="width:112px;height:112px;border-radius:10px" aria-label="Sample QR code"></canvas><div class="stack sm"><span class="mu">Code</span><span style="font-family:Space Grotesk,sans-serif;font-size:26px;letter-spacing:.08em">KLM-408</span><span class="xs dim">Scan, type the code or open the link — all three land in the same place.</span></div></div>' +
+    '<div class="note sm">' + I.info + '<span>' + (c.listed ? 'Listed rooms play YouTube only, so immersive sound won’t be available here.' : 'Library tracks get immersive sound; YouTube tracks play as they are.') + '</span></div></aside></div></main>';
+};
+V.join = () => {
+  const t = cur(), others = S.people.filter(p => !p.me), nm = S.joinName.trim().toLowerCase();
+  const same = others.filter(p => p.name.trim().toLowerCase() === nm).length;
+  const host = S.isHost ? 'Aarav' : hostName();
+  return nav('join') + '<main class="screen band"><div class="wrap" style="max-width:560px"><div class="card col" style="gap:14px">' +
+    '<div class="sm mu">' + esc(host) + ' invited you to</div><h1 style="font-size:36px;margin-top:-8px">' + esc(S.room.name) + '</h1>' +
+    '<div class="row" style="padding-top:14px;border-top:1px solid var(--ln)">' + art(t, 64, S.playing) + '<div class="grow"><div class="xs mu row" style="gap:8px"><span class="eqi"><i></i><i></i><i></i></span>Playing now ' + chip(isLib(t)) + '</div><div class="b">' + esc(t.t) + ' · <span class="mu" style="font-weight:400">' + esc(t.a) + '</span></div><div style="height:4px;border-radius:2px;background:var(--s3);margin-top:8px;overflow:hidden"><i id="j-prog" style="display:block;height:100%;background:var(--ac);width:' + (pos() / t.d * 100) + '%"></i></div></div></div>' +
+    '<div class="sm mu">' + others.length + ' people listening · ' + (S.room.access === 'approval' ? 'the host lets people in' : S.room.access === 'locked' ? 'this room is locked right now' : 'open to anyone with the link') + '</div></div>' +
+    '<form data-form="join" class="col" style="gap:14px;margin-top:20px"><label class="field">Your name<input class="input" data-in="jname" value="' + esc(S.joinName) + '" maxlength="24" required autocomplete="nickname"></label>' +
+    '<div id="j-dupe" class="note sm"' + (same ? '' : ' hidden') + '>' + I.info + '<span id="j-dupe-t">Someone called ' + esc(S.joinName) + ' is already here, so you’ll show as <b>' + esc(S.joinName) + ' #' + (same + 1) + '</b>. Pick another name if you’d rather.</span></div>' +
+    '<button class="btn pri" type="submit" style="min-height:56px;font-size:17px"' + (S.room.access === 'locked' ? ' disabled' : '') + '>' + I.play + (S.room.access === 'approval' ? 'Ask to join' : 'Join and listen') + '</button>' +
+    '<p class="sm mu" style="text-align:center">' + (S.room.access === 'locked' ? 'The host has locked this room. Ask them to unlock it, then try again.' : 'You’ll hear the room from the exact moment it’s at. Your browser needs this one tap before it can play sound.') + '</p></form>' +
+    '<p class="xs dim" style="text-align:center;margin-top:18px">No account needed. Your name stays on this device.</p></div></main>';
+};
+V.waiting = () => nav('join') + '<main class="screen band"><div class="wrap" style="max-width:520px;text-align:center"><div class="ring"><i></i><i></i><i></i><b>' + esc((S.joinName || '?').trim().slice(0, 1).toUpperCase()) + '</b></div>' +
+  '<h1 style="font-size:34px;margin-top:20px">' + esc(hostName()) + ' has been asked</h1><p class="mu" style="margin:10px 0 6px">You’ll go straight in when they say yes. Nothing to do meanwhile — the room keeps your place.</p>' +
+  '<p class="sm dim tnum" id="w-secs">Waiting ' + S.waitSecs + ' s</p><button type="button" class="btn" data-go="home" style="margin-top:20px">Cancel</button></div></main>';
+
+/* ----- room ----- */
+const TABS = () => S.layout === '3' ? ['chat', 'people', 'notes'] : S.layout === '2' ? ['queue', 'chat', 'people', 'notes'] : ['queue', 'chat', 'people', 'notes', 'sound'];
+V.room = () => {
+  const L = S.layout, tabs = TABS();
+  if (!tabs.includes(S.tab)) S.tab = tabs[0];
+  const top = '<header class="rtop"><button type="button" class="logo" data-act="leave" aria-label="Leave room">' + LOGO + '</button>' +
+    '<div class="grow" style="min-width:180px"><h1>' + esc(S.room.name) + '</h1><div class="xs mu">' + (S.room.listed ? 'Public room' : 'Private room') + ' · code <button type="button" data-act="share" class="b" style="color:var(--ink);letter-spacing:.05em">' + esc(S.room.code) + '</button> · ' + (S.room.democratic ? 'everyone controls the music' : esc(hostName()) + (S.isHost ? ' (you)' : '') + ' controls the music') + '</div></div>' +
+    '<span class="pill" id="p-sync">' + syncHTML() + '</span>' +
+    '<button type="button" class="pill hide-s" data-act="tab" data-tab="people">' + S.people.length + ' listening</button>' +
+    (S.isHost ? '<button type="button" class="btn sm" data-act="host">' + I.shield + 'Host tools' + (S.waiting.length ? '<span class="badge">' + S.waiting.length + '</span>' : '') + '</button>' : '') +
+    '<button type="button" class="btn sm pri" data-act="share">' + I.share + 'Invite</button><button type="button" class="ib" data-act="leave" aria-label="Leave room">' + I.leave + '</button></header>';
+  const colA = '<div class="col"><section class="card" id="p-np" aria-label="Now playing">' + npHTML() + '</section>' + (L !== '1' ? '<section class="card" id="p-sound" aria-label="Your sound">' + soundHTML() + '</section>' : '') + '</div>';
+  const qcol = L === '3' ? '<section class="card" id="p-queue" aria-label="Queue">' + queueHTML() + '</section>' : '';
+  return '<div class="screen">' + top + '<div id="p-banner">' + bannerHTML() + '</div><div class="room l' + L + '">' + colA + qcol + '<section class="card" id="p-side">' + sideHTML() + '</section></div></div>';
+};
+function syncHTML() { const lib = isLib(cur()); return '<span class="live"></span><span><b>In sync</b> · <span id="sync-ms" class="tnum">' + S.sync + '</span> ms <span class="dim hide-s">· within ' + (lib ? '30' : '250') + '</span></span>'; }
+function bannerHTML() { if (!S.banner) return ''; return '<div class="banner">' + I.info + '<span class="grow">' + esc(S.banner) + '</span><button type="button" class="ib s" data-act="unbanner" aria-label="Dismiss">' + I.x + '</button></div>'; }
+function npHTML() {
+  const t = cur(), lib = isLib(t), p = pos(), fav = S.favs.includes(t.id), notes = S.notes[t.id] || [];
+  const ctrl = canControl()
+    ? '<button type="button" class="play" data-act="toggle" aria-label="' + (S.playing ? 'Pause' : 'Play') + '">' + (S.playing ? I.pause : I.play) + '</button><button type="button" class="ib" data-act="restart" aria-label="Restart track">' + I.restart + '</button><button type="button" class="ib" data-act="next" aria-label="Skip to next track">' + I.next + '</button>'
+    : '<span class="sm mu row" style="gap:6px">' + I.crown + esc(hostName()) + ' controls playback</span>';
+  return '<div class="np-top">' + art(t, 150, S.playing) + '<div class="grow" style="min-width:220px">' +
+    '<div class="row wr" style="gap:8px">' + chip(lib) + '<span class="sm mu">' + (lib ? 'From this server · full audio' : 'Embedded player · sound can’t be processed') + '</span></div>' +
+    '<h2 class="np-title">' + esc(t.t) + '</h2><div class="mu">' + esc(t.a) + ' · ' + (S.curBy === 'auto' ? 'Surprise me kept the room going' : 'added by ' + esc(S.curBy)) + '</div>' +
+    '<div class="row" style="gap:6px;margin-top:10px"><button type="button" class="ib s" data-act="fav" aria-pressed="' + fav + '" aria-label="' + (fav ? 'Remove from saved songs' : 'Save this song') + '">' + I.heart(fav) + '</button><span class="xs dim">' + (fav ? 'Saved to your songs' : 'Save it for later') + '</span></div></div></div>' +
+    '<div class="wave-wrap" data-act="seek" title="' + (canControl() ? 'Click to move the room here' : 'Only the host can move the room') + '"><canvas id="wave" class="wave" aria-hidden="true"></canvas>' +
+    notes.map((c, i) => '<button type="button" class="ndot" style="left:' + (c.at / t.d * 100) + '%" data-act="note" data-i="' + i + '" aria-label="' + esc(c.who + ' at ' + fmt(c.at) + ': ' + c.text) + '" title="' + esc(c.who + ' · ' + fmt(c.at) + ' — ' + c.text) + '"></button>').join('') + '</div>' +
+    '<div class="row between xs mu tnum" style="margin-top:4px"><span id="t-pos">' + fmt(p) + '</span><span>' + fmt(t.d) + '</span></div>' +
+    '<div class="ctrls">' + ctrl + '<span class="grow"></span>' + (S.room.skipVote && !S.vote ? '<button type="button" class="btn sm" data-act="vote">Vote to skip</button>' : '') + '</div>' +
+    '<div id="p-vote">' + voteHTML() + '</div>' +
+    '<div class="vis-wrap">' + (lib ? '<canvas id="vis" class="vis" aria-hidden="true"></canvas>' + (!S.audio ? '<div class="vis-note"><button type="button" class="btn light" data-act="audio">' + I.play + 'Tap to hear the demo sound</button></div>' : '')
+      : '<div class="vis-off">' + I.info + '<span>The visualiser rests on YouTube tracks. It would have to guess at the sound, so it doesn’t pretend.' + (!S.audio ? ' <button type="button" class="btn sm light" data-act="audio" style="margin-left:6px">Start demo sound</button>' : '') + '</span></div>') + '</div>';
+}
+function voteHTML() {
+  const v = S.vote; if (!v) return '';
+  return '<div class="vote"><div class="row between sm"><span><b>' + v.yes + ' of ' + v.need + '</b> want to skip</span><span class="dim tnum">' + v.secs + ' s left</span></div><div class="vbar"><i style="width:' + Math.min(100, v.yes / v.need * 100) + '%"></i></div><div class="xs dim">If enough people agree, the track skips for everyone.</div></div>';
+}
+function soundHTML() {
+  const t = cur(), lib = isLib(t);
+  const sw = (act, on, txt) => '<button type="button" class="sw" aria-pressed="' + on + '" aria-label="' + txt + '" data-act="' + act + '"><span></span></button>';
+  const vol = '<label class="field" style="margin-top:6px">Your volume<input type="range" min="0" max="100" value="' + S.volume + '" data-in="volume"></label>';
+  if (!lib) {
+    const nl = S.queue.map((q, i) => ({q, i})).find(x => isLib(track(x.q.tid)));
+    let eta = '';
+    if (nl) { let s = t.d - pos(); for (let k = 0; k < nl.i; k++) s += track(S.queue[k].tid).d; eta = 'Next Library track: <b>' + esc(track(nl.q.tid).t) + '</b>, in about ' + fmt(s) + '.'; }
+    return '<h3 style="font-size:20px;margin-bottom:14px">Immersive sound</h3><div class="note">' + I.info + '<span><b style="display:block">Not available for this track</b><span class="mu">' + (S.room.listed && t.src === 'lib' ? 'Public rooms play YouTube only.' : 'YouTube tracks play inside YouTube’s own player, which doesn’t let any website shape their sound.') + ' Spatial presets, your equaliser, night mode and the visualiser work on tracks marked <b style="color:var(--lib)">Library</b>.</span></span></div>' +
+      (eta ? '<p class="sm mu" style="margin-top:12px">' + eta + ' Your settings are kept for it.</p>' : '') +
+      '<div class="swrow" style="margin-top:8px"><span>Crossfade between tracks</span>' + sw('cf', S.comfort.crossfade, 'Crossfade between tracks') + '</div>' + vol;
+  }
+  return '<div class="row between"><h3 style="font-size:20px">Immersive sound</h3>' + sw('imm', S.imm, 'Immersive sound') + '</div>' +
+    '<div class="presets" style="margin-top:14px;transition:opacity .2s;opacity:' + (S.imm ? 1 : .45) + '" role="group" aria-label="Preset">' + Object.keys(PRE).map(k => '<button type="button" class="preset" aria-pressed="' + (S.preset === k) + '" data-act="preset" data-k="' + k + '"><div class="n">' + PRE[k].name + '</div><div class="d">' + PRE[k].desc + '</div></button>').join('') + '</div>' +
+    '<label class="field" style="margin-top:14px"><span class="row between">Intensity <span id="v-int" class="tnum">' + S.intensity + '%</span></span><input type="range" min="0" max="100" value="' + S.intensity + '" data-in="intensity"' + (S.imm ? '' : ' disabled') + '></label>' +
+    '<div style="margin-top:10px"><div class="sm mu" style="margin-bottom:4px">Your equaliser</div>' + [['bass', 'Bass'], ['vocal', 'Vocals'], ['treble', 'Treble']].map(([k, n]) => '<label class="row sm" style="gap:10px"><span style="width:56px">' + n + '</span><input type="range" min="-6" max="6" step="1" value="' + S.eq[k] + '" data-in="eq" data-k="' + k + '" aria-label="' + n + '"><span class="tnum dim" id="v-eq-' + k + '" style="width:48px;text-align:right">' + (S.eq[k] > 0 ? '+' : '') + S.eq[k] + ' dB</span></label>').join('') + '</div>' +
+    '<div style="margin-top:6px"><div class="swrow"><span>Crossfade between tracks</span>' + sw('cf', S.comfort.crossfade, 'Crossfade between tracks') + '</div><div class="swrow"><span>Even out loudness</span>' + sw('norm', S.comfort.normalise, 'Even out loudness') + '</div><div class="swrow"><span>Night mode <span class="xs dim">— quiet parts lifted, loud parts tamed</span></span>' + sw('night', S.comfort.night, 'Night mode') + '</div></div>' + vol +
+    '<p class="xs dim" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--ln)">Applied on your device only — nobody else hears your settings. A real-time enhancement of a stereo track, not a surround master.</p>';
+}
+function queueHTML() {
+  const t = cur(); let eta = t.d - pos();
+  const items = S.queue.map((q, i) => {
+    const tr = track(q.tid), lib = isLib(tr), e = eta; eta += tr.d;
+    const mine = !q.auto && q.by === S.myName;
+    return '<li class="qi"><span class="n tnum">' + (i + 1) + '</span>' + art(tr, 40, false) + '<div class="grow"><div class="t">' + esc(tr.t) + '</div><div class="m">' + esc(tr.a) + ' · ' + (q.auto ? 'Surprise me' : 'added by ' + esc(q.by)) + ' · in ' + fmt(e) + '</div></div>' + chip(lib) +
+      (S.isHost && i > 0 ? '<button type="button" class="ib s" data-act="qup" data-id="' + q.id + '" aria-label="Move ' + esc(tr.t) + ' up">' + I.up + '</button>' : '') +
+      (S.isHost || mine ? '<button type="button" class="ib s" data-act="qdel" data-id="' + q.id + '" aria-label="Remove ' + esc(tr.t) + ' from the queue">' + I.x + '</button>' : '') + '</li>';
+  }).join('');
+  const canAdd = S.isHost || S.room.guestQueue;
+  return '<div class="row between" style="margin-bottom:10px"><h3 style="font-size:20px">Up next <span class="dim" style="font-size:15px;font-weight:500">· ' + S.queue.length + '</span></h3>' + (canAdd ? '<button type="button" class="btn sm pri" data-act="search">Add songs</button>' : '<span class="xs dim">The host is choosing the music</span>') + '</div>' +
+    (items ? '<ol>' + items + '</ol>' : '<p class="mu sm" style="padding:20px 0">The queue is empty. ' + (S.room.autoContinue ? 'Surprise me will pick something that fits.' : 'Add a song to keep the room going.') + '</p>') +
+    '<p class="xs dim" style="margin-top:10px">' + (S.room.autoContinue ? 'When the queue runs out, Surprise me keeps the room going with something that fits.' : 'Surprise me is off — the room goes quiet when the queue ends.') + '</p>';
+}
+function sideHTML() {
+  const name = {queue:'Up next', chat:'Chat', people:'People', notes:'Comments', sound:'Sound'};
+  return '<div class="tabs" role="tablist" aria-label="Room panels">' + TABS().map(k => '<button type="button" role="tab" aria-selected="' + (S.tab === k) + '" data-act="tab" data-tab="' + k + '">' + name[k] + (k === 'chat' ? '<span class="badge" id="unread"' + (S.unread ? '' : ' hidden') + '>' + S.unread + '</span>' : '') + '</button>').join('') + '</div><div id="p-panel">' + panelHTML() + '</div>';
+}
+function panelHTML() {
+  if (S.tab === 'queue') return '<div id="p-queue">' + queueHTML() + '</div>';
+  if (S.tab === 'sound') return '<div id="p-sound">' + soundHTML() + '</div>';
+  if (S.tab === 'people') return '<div id="p-people">' + peopleHTML() + '</div>';
+  if (S.tab === 'notes') return '<div id="p-notes">' + notesHTML() + '</div>';
+  const me = S.people.find(p => p.me);
+  return '<div id="p-chatlist" class="chatlist">' + chatListHTML() + '</div>' +
+    '<div class="react" role="group" aria-label="Send a reaction">' + [['🔥', 'Fire'], ['💜', 'Love'], ['🎧', 'Headphones on'], ['🙌', 'Hands up'], ['✨', 'Sparkle'], ['😭', 'Too good']].map(([e, n]) => '<button type="button" data-act="react" data-e="' + e + '" aria-label="' + n + '">' + e + '</button>').join('') + '</div>' +
+    (me && me.muted ? '<p class="note sm">' + I.info + 'The host has muted you. You can still listen and react.</p>' :
+    '<form data-form="chat" class="row" style="gap:8px"><label for="chat-in" class="vh">Message</label><input id="chat-in" class="input" placeholder="Message the room" maxlength="300" autocomplete="off"><button class="btn pri" type="submit">Send</button></form>') +
+    '<p class="xs dim" style="margin-top:8px">Chat ends with the room and is never saved.</p>';
+}
+function chatListHTML() {
+  return S.chat.map(m => {
+    if (m.sys) return '<div class="sys">' + esc(m.text) + '</div>';
+    const p = S.people.find(x => x.id === m.pid) || {name:m.name || 'Someone', id:'?'};
+    return '<div class="msg"><span class="w">' + personHTML(p) + '</span> <span class="xs dim">' + esc(m.time || '') + '</span><div class="tx">' + esc(m.text) + '</div>' + (p.me ? '' : '<button type="button" class="ib s rep" data-act="report" data-id="' + m.id + '" aria-label="Report this message">' + I.flag + '</button>') + '</div>';
+  }).join('');
+}
+function peopleHTML() {
+  const st = p => p.st === 'listening' ? '<span class="eqi' + (S.playing ? '' : ' off') + '"><i></i><i></i><i></i></span> now vibing' : p.st === 'idle' ? 'idle' : 'reconnecting…';
+  const wait = S.isHost && S.waiting.length ? '<div class="note" style="flex-direction:column;margin-bottom:12px"><b>Waiting to join · ' + S.waiting.length + '</b>' + S.waiting.map(w => '<div class="row between wr" style="width:100%"><span>' + esc(w.name) + ' <span class="xs dim">asked ' + Math.max(1, Math.round((Date.now() - w.since) / 1000)) + ' s ago</span></span><span class="row" style="gap:6px"><button type="button" class="btn sm pri" data-act="admit" data-id="' + w.id + '">Let in</button><button type="button" class="btn sm" data-act="decline" data-id="' + w.id + '">Decline</button></span></div>').join('') + '</div>' : '';
+  return wait + '<div class="row between" style="margin-bottom:6px"><h3 style="font-size:20px">Listening now · ' + S.people.length + '</h3><span class="xs dim">limit ' + S.room.limit + '</span></div><ul>' + S.people.map(p =>
+    '<li class="person"><div class="grow"><div>' + personHTML(p) + (p.me ? ' <span class="xs dim">(you)</span>' : '') + (p.muted ? ' <span class="chip soft">muted</span>' : '') + '</div><div class="xs mu row" style="gap:6px">' + st(p) + '</div></div>' +
+    (p.role === 'host' ? '<span class="row xs" style="gap:4px;color:var(--gold)">' + I.crown + 'Host</span>' : '') +
+    (S.isHost && !p.me ? '<button type="button" class="btn sm" data-act="mute" data-id="' + p.id + '">' + (p.muted ? 'Unmute' : 'Mute') + '</button><button type="button" class="ib s" data-act="pmenu" data-id="' + p.id + '" aria-label="More for ' + esc(p.name) + '">' + I.dots + '</button>' : '') + '</li>').join('') + '</ul>' +
+    '<p class="xs dim" style="margin-top:10px">Two people with the same name get a number, so you can always tell them apart.</p>';
+}
+function notesHTML() {
+  const t = cur(), list = (S.notes[t.id] || []).slice().sort((a, b) => a.at - b.at);
+  return '<h3 style="font-size:20px">Comments on this song</h3><p class="xs dim" style="margin:4px 0 10px">Pinned to a moment in the track. They stay with the room’s history; chat doesn’t.</p>' +
+    (list.length ? '<ul>' + list.map(c => '<li class="tl"><button type="button" class="chip soft tnum" data-act="notejump" data-at="' + c.at + '" aria-label="Go to ' + fmt(c.at) + '">' + fmt(c.at) + '</button><span class="grow"><b>' + esc(c.who) + '</b> <span class="mu">' + esc(c.text) + '</span></span></li>').join('') + '</ul>' : '<p class="mu sm" style="padding:12px 0">No comments on this song yet.</p>') +
+    '<form data-form="note" class="row" style="gap:8px;margin-top:12px"><label for="note-in" class="vh">Comment</label><input id="note-in" class="input" placeholder="Comment at this moment" maxlength="140" autocomplete="off"><button class="btn" type="submit">Pin at <span id="note-at" class="tnum">' + fmt(pos()) + '</span></button></form>';
+}
+
+/* ----- public rooms ----- */
+const ROOMS = [
+  {name:'Lo-fi for deep work', host:'Kenji', vibe:'Lo-fi', n:23, tid:'t4'},
+  {name:'Monsoon Bollywood', host:'Ishita', vibe:'Bollywood', n:41, tid:'t11'},
+  {name:'Indie after midnight', host:'Sam', vibe:'Indie', n:12, tid:'t6'},
+  {name:'Sunday jazz kitchen', host:'Marta', vibe:'Jazz', n:8, tid:'t9'},
+  {name:'5 km tempo run', host:'Dev', vibe:'Workout', n:15, tid:'t2'},
+  {name:'Rainy city pop', host:'Yuna', vibe:'Indie', n:19, tid:'t11'}
+];
+const VIBES = ['All', 'Lo-fi', 'Bollywood', 'Indie', 'Jazz', 'Workout'];
+const hms = s => { s = Math.max(0, s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h + ':' + String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0'); };
+V.public = () => {
+  const list = ROOMS.map((r, i) => ({r, i})).filter(x => S.filter === 'All' || x.r.vibe === S.filter);
+  return nav('public') + '<main class="screen band"><div class="wrap col" style="gap:26px">' +
+    '<div><h1 style="font-size:40px">Public rooms</h1><p class="mu" style="margin-top:8px;max-width:46em">Rooms their hosts chose to list. Public rooms play YouTube only — music from someone’s own library is never listed or searchable here.</p></div>' +
+    '<section class="feature"><div class="col" style="gap:12px"><span class="chip" style="background:var(--acInk);color:var(--ac);align-self:flex-start">Themed night</span><h2 style="font-size:34px">Monsoon Party</h2><p class="mu">Rain songs, old and new, picked by the room. Doors open when the countdown ends.</p>' +
+    '<div class="row wr"><button type="button" class="btn light" data-act="remind">' + (S.reminded ? 'We’ll remind you' : 'Remind me') + '</button><span class="b tnum" style="font-family:Space Grotesk,sans-serif;font-size:28px" id="party-cd">' + hms(S.party) + '</span></div></div>' +
+    '<div class="row" style="justify-content:center">' + art(track('t11'), 170, true) + '</div></section>' +
+    '<div class="seg" role="group" aria-label="Filter by vibe" style="align-self:flex-start">' + VIBES.map(v => '<button type="button" aria-pressed="' + (S.filter === v) + '" data-act="filter" data-v="' + v + '">' + v + '</button>').join('') + '</div>' +
+    '<div class="grid3">' + (list.length ? list.map(({r, i}) => { const t = track(r.tid); return '<article class="card rcard" style="animation:fadeUp .35s ' + (i * .05) + 's both"><div class="row">' + art(t, 56, true) + '<div class="grow"><h3 style="font-size:18px">' + esc(r.name) + '</h3><div class="xs mu">hosted by ' + esc(r.host) + ' · ' + esc(r.vibe) + '</div></div></div>' +
+      '<div class="sm row" style="gap:8px"><span class="eqi"><i></i><i></i><i></i></span><span class="grow" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(t.t) + ' · <span class="mu">' + esc(t.a) + '</span></span>' + chip(false) + '</div>' +
+      '<div class="row between"><span class="sm mu row" style="gap:8px"><span class="live"></span>' + r.n + ' listening</span><span class="row" style="gap:4px"><button type="button" class="ib s" data-act="rreport" data-i="' + i + '" aria-label="Report ' + esc(r.name) + '">' + I.flag + '</button><button type="button" class="btn sm pri" data-act="pjoin" data-i="' + i + '">Join</button></span></div></article>'; }).join('') : '<p class="mu">No listed rooms with that vibe right now.</p>') + '</div>' +
+    '<p class="xs dim">Every report reaches a person on this server’s moderation team. Listing is off by default for every room.</p></div></main>' + footer();
+};
+
+/* ----- history ----- */
+V.history = () => {
+  const tabs = '<div class="seg" role="tablist" style="align-self:flex-start"><button type="button" role="tab" aria-selected="' + (S.histTab === 'sessions') + '" data-act="histtab" data-v="sessions">Sessions · ' + S.hist.length + '</button><button type="button" role="tab" aria-selected="' + (S.histTab === 'saved') + '" data-act="histtab" data-v="saved">Saved songs · ' + S.favs.length + '</button></div>';
+  let body;
+  if (S.histTab === 'sessions') {
+    body = S.hist.length ? '<div class="col" style="gap:12px">' + S.hist.map((h, i) => '<article class="card" style="animation:fadeUp .3s ' + (i * .05) + 's both"><div class="hrow"><div class="grow"><div class="row wr" style="gap:8px"><h3 style="font-size:20px">' + esc(h.room) + '</h3><span class="chip imm">' + esc(h.badge) + '</span></div><div class="sm mu">' + esc(h.when) + ' · ' + esc(h.len) + ' · up to ' + h.peak + ' people · ' + h.tracks.length + ' songs</div></div>' +
+      '<button type="button" class="btn sm" data-act="hopen" data-id="' + h.id + '" aria-expanded="' + h.open + '">' + (h.open ? 'Hide songs' : 'Show songs') + '</button><button type="button" class="ib s" data-act="hdel" data-id="' + h.id + '" aria-label="Delete this session">' + I.x + '</button></div>' +
+      (h.open ? '<ol style="margin-top:12px">' + h.tracks.map((t, k) => '<li class="tl" style="animation:fadeUp .25s ' + (k * .04) + 's both"><span class="grow"><span class="dim tnum">' + (k + 1) + '.</span> ' + esc(t[0]) + ' <span class="mu">· ' + esc(t[1]) + '</span>' + (t[3] ? ' <span class="chip soft">most reactions</span>' : '') + '</span>' + chip(t[2] === 'lib') + '</li>').join('') + '</ol>' : '') + '</article>').join('') + '</div>'
+      : '<div class="card mu">No sessions yet. Rooms you join while signed in show up here.</div>';
+  } else {
+    body = S.favs.length ? '<div class="card"><ul>' + S.favs.map(id => { const t = track(id); return '<li class="qi">' + art(t, 44, false) + '<div class="grow"><div class="t">' + esc(t.t) + '</div><div class="m">' + esc(t.a) + ' · ' + fmt(t.d) + '</div></div>' + chip(t.src === 'lib') + '<button type="button" class="btn sm" data-act="favq" data-tid="' + id + '">Queue it</button><button type="button" class="ib s" data-act="unfav" data-tid="' + id + '" aria-label="Remove ' + esc(t.t) + ' from saved songs">' + I.heart(true) + '</button></li>'; }).join('') + '</ul></div>'
+      : '<div class="card mu">Nothing saved. Tap the heart on any song in a room.</div>';
+  }
+  return nav('history') + '<main class="screen band"><div class="wrap col" style="gap:22px;max-width:900px"><div><h1 style="font-size:40px">Your listening</h1><p class="mu" style="margin-top:8px">Kept on this server only, for your account. Delete anything, any time — deletion is complete, not hidden.</p></div>' + tabs + body +
+    '<div class="row between wr" style="padding-top:8px;border-top:1px solid var(--ln)"><span class="sm mu">Chat is never part of history. Comments pinned to a song are.</span><button type="button" class="btn sm danger" data-act="hdelall">Delete all my history</button></div></div></main>' + footer();
+};
+
+/* ----- this instance ----- */
+const CMDS = [
+  ['Run it', '# one file, nothing else to install\nchmod +x listen-together\n./listen-together --library ~/Music\n# then open http://localhost:8080'],
+  ['Or with a container', 'docker run -p 8080:8080 \\\n  -v ~/Music:/music:ro -v lt-data:/data \\\n  listen-together'],
+  ['Optional: YouTube search', '# a free YouTube Data API key enables catalogue search\nLT_YOUTUBE_KEY=… ./listen-together --library ~/Music']
+];
+V.instance = () => {
+  const sw = (act, on, txt) => '<button type="button" class="sw" aria-pressed="' + on + '" aria-label="' + txt + '" data-act="' + act + '"><span></span></button>';
+  const q = Math.min(100, S.quotaUsed);
+  return nav('instance') + '<main class="screen band"><div class="wrap col" style="gap:22px"><div><h1 style="font-size:40px">This instance</h1><p class="mu" style="margin-top:8px;max-width:46em">What the person running this server sees. One program, one database file, no outside services. Flip the switches to watch the rooms respond.</p></div>' +
+    '<div class="grid2"><section class="card col" style="gap:12px"><h2 style="font-size:22px">Music sources</h2>' +
+    '<div class="swrow"><span><span class="b">Library</span> <span class="chip lib">Library</span><span class="sm mu" style="display:block">~/Music · 2,418 tracks · served from this server, transcoded on the fly</span></span>' + sw('lib', S.libraryOn, 'Library source') + '</div>' +
+    '<div class="swrow" style="border-top:1px solid var(--ln);padding-top:10px"><span><span class="b">YouTube search</span><span class="sm mu" style="display:block">' + (S.ytKey ? 'Key set — catalogue search on' : 'No key — pasted YouTube links still play, search is off') + '</span></span>' + sw('ytkey', S.ytKey, 'YouTube search key') + '</div>' +
+    '<div style="border-top:1px solid var(--ln);padding-top:12px"><div class="row between sm"><span>Today’s YouTube search allowance</span><span class="tnum b">' + q + '% used</span></div><div class="meter" style="margin-top:8px"><i style="width:' + (S.quotaOut ? 100 : q) + '%"></i></div><p class="xs dim" style="margin-top:8px">Each new search uses about 1%. Repeats come from the cache for free. When it runs out, rooms fall back to Library search until midnight Pacific.</p></div>' +
+    '<div class="swrow"><span>Pretend the allowance ran out</span>' + sw('qout', S.quotaOut, 'Simulate exhausted YouTube allowance') + '</div></section>' +
+    '<section class="card col" style="gap:12px"><h2 style="font-size:22px">Right now <span class="xs dim" style="font-weight:400">sample numbers</span></h2><div class="grid2" style="gap:10px">' +
+    [['3', 'rooms live'], ['14', 'listening'], ['38 MB', 'memory'], ['2 %', 'CPU'], ['1.2 GB', 'transcode cache'], ['11 d', 'up since restart']].map(([v, l]) => '<div style="background:var(--s2);border-radius:14px;padding:14px"><div style="font-family:Space Grotesk,sans-serif;font-size:26px">' + v + '</div><div class="xs mu">' + l + '</div></div>').join('') +
+    '</div><p class="xs dim">A restart ends rooms in progress and loses no saved data.</p></section></div>' +
+    '<section class="card col" style="gap:14px"><h2 style="font-size:22px">Run your own</h2>' + CMDS.map((c, i) => '<div><div class="row between" style="margin-bottom:6px"><span class="sm b">' + c[0] + '</span><button type="button" class="btn sm" data-act="copycmd" data-i="' + i + '">Copy</button></div><pre>' + esc(c[1]) + '</pre></div>').join('') +
+    '<p class="xs dim">Free and open source. Runs on a Raspberry Pi. Nothing here needs a paid service.</p></section></div></main>' + footer();
+};
+
+/* ----- messages (FR-13.5) ----- */
+const STATES = [
+  ['Reconnecting…', 'Your connection dropped. You’ll rejoin at the room’s current moment — nothing to do.'],
+  ['This room is full', 'It has reached the host’s guest limit. You can try again when someone leaves.'],
+  ['This room is locked', 'The host isn’t letting anyone new in right now.'],
+  ['YouTube search is resting', 'This server has used today’s YouTube search allowance. Library search still works, and pasted YouTube links still play.'],
+  ['That song can’t play here', 'Its owner doesn’t allow it to be embedded, so the room moved on to the next song.'],
+  ['Library is offline', 'This server can’t reach its music folder. YouTube tracks keep playing.'],
+  ['Tap to hear the room', 'Your browser needs one tap before it can play sound. The room is already playing.'],
+  ['Priya is now the host', 'The host left, so the longest-standing listener took over.'],
+  ['You were removed', 'The host removed you from this room.'],
+  ['The room has ended', 'Everyone left, and temporary rooms close after 30 minutes. Thanks for listening.']
+];
+V.states = () => nav('states') + '<main class="screen band"><div class="wrap col" style="gap:22px"><div><h1 style="font-size:40px">Messages people may see</h1><p class="mu" style="margin-top:8px;max-width:46em">Every failure says what happened and what to do — plainly, without error codes. Show any of them in the room.</p></div>' +
+  '<div class="grid3">' + STATES.map((s, i) => '<article class="card state" style="animation:fadeUp .3s ' + (i * .04) + 's both"><span class="ico">' + I.info + '</span><h3 style="font-size:18px">' + esc(s[0]) + '</h3><p class="sm mu grow">' + esc(s[1]) + '</p><button type="button" class="btn sm" data-act="showstate" data-i="' + i + '" style="align-self:flex-start">Show in room</button></article>').join('') + '</div></div></main>' + footer();
+
+/* ---------- overlays ---------- */
+const OV = {};
+const ovHead = (title, sub) => '<div class="row between" style="align-items:flex-start;margin-bottom:14px"><div><h2 id="ov-t">' + title + '</h2>' + (sub ? '<p class="sm mu" style="margin-top:4px">' + sub + '</p>' : '') + '</div><button type="button" class="ib s" data-act="close" aria-label="Close">' + I.x + '</button></div>';
+const libSearchable = () => S.libraryOn && !S.room.listed;
+OV.search = () => {
+  const s = S.search, seg = [['all', 'All'], ['lib', 'Library'], ['yt', 'YouTube']];
+  return ovHead('Add songs', 'Search runs when you press Search — so YouTube’s daily allowance isn’t spent on every keystroke.') +
+    '<form data-form="search" class="row" style="gap:8px"><label for="s-q" class="vh">Search songs</label><input id="s-q" class="input" placeholder="Song, artist, or paste a YouTube link" value="' + esc(s.q) + '" autocomplete="off"><button class="btn pri" type="submit">Search</button></form>' +
+    '<div class="row between wr" style="margin:12px 0 4px"><div class="seg" role="group" aria-label="Where to search">' + seg.map(([k, n]) => '<button type="button" aria-pressed="' + (s.src === k) + '" data-act="ssrc" data-v="' + k + '">' + n + '</button>').join('') + '</div>' +
+    '<span class="xs dim tnum">YouTube allowance today: <span id="s-quota">' + (S.quotaOut ? 100 : Math.min(100, S.quotaUsed)) + '</span>% used</span></div>' +
+    '<div id="s-results">' + resultsHTML() + '</div>';
+};
+function resultsHTML() {
+  const s = S.search; if (!s.done) return '<p class="sm mu" style="padding:18px 0">Try “neon”, “monsoon”, or paste a youtube.com link. Library search is unlimited.</p>';
+  const notes = [];
+  if (s.link) {
+    const t = track('t2');
+    return '<div class="note sm" style="margin-top:8px">' + I.info + '<span>Pasted YouTube link — plays without using any search allowance.</span></div>' + resHTML(t);
+  }
+  const q = s.q.trim().toLowerCase(), m = t => !q || (t.t + ' ' + t.a).toLowerCase().includes(q);
+  let out = [];
+  const wantLib = s.src !== 'yt', wantYt = s.src !== 'lib';
+  if (wantLib) { if (libSearchable()) { const l = CAT.filter(t => t.src === 'lib' && t.id !== 't13' && m(t)); out = out.concat(l); if (!l.length && !(wantYt && CAT.some(t => ALT[t.id] && m(t)))) notes.push('No Library matches.'); } else notes.push(S.room.listed ? 'Public rooms search YouTube only.' : 'This server’s library is switched off.'); }
+  if (wantYt) {
+    if (!S.ytKey) notes.push('This server has no YouTube key, so only Library search is available. Pasted YouTube links still play.');
+    else if (S.quotaOut) notes.push('YouTube search is resting for today — this server has used its daily allowance. Library search still works, and pasted links still play.');
+    else { const y = CAT.filter(t => t.src === 'yt' && m(t)); out = out.concat(y); notes.push(s.cached ? 'YouTube results came from the cache — no allowance used.' : 'This search used about 1% of today’s YouTube allowance.'); }
+  }
+  return notes.map(n => '<div class="note sm" style="margin-top:8px">' + I.info + '<span>' + esc(n) + '</span></div>').join('') + (out.length ? out.map(resHTML).join('') : '<p class="sm mu" style="padding:14px 0">Nothing found. Try another word.</p>');
+}
+function resHTML(t) {
+  const lib = t.src === 'lib', inQ = S.queue.some(q => q.tid === t.id && !q.auto);
+  const alt = ALT[t.id] && libSearchable() ? track(ALT[t.id]) : null;
+  return '<div class="res">' + art(t, 40, false) + '<div class="grow"><div class="b">' + esc(t.t) + '</div><div class="xs mu">' + esc(t.a) + ' · ' + fmt(t.d) + '</div></div>' + chip(lib) +
+    '<button type="button" class="btn sm' + (inQ ? '' : ' pri') + '" data-act="add" data-tid="' + t.id + '"' + (inQ ? ' disabled' : '') + '>' + (inQ ? 'Queued' : 'Add') + '</button></div>' +
+    (alt ? '<div class="alt"><span class="chip lib">Library</span><span class="grow">This song is also in this server’s library — with immersive sound and tighter sync.</span><button type="button" class="btn sm" data-act="add" data-tid="' + alt.id + '">Use Library version</button></div>' : '');
+}
+OV.share = () => {
+  const link = location.origin.replace(/^null$/, 'https://your-server') + '/r/' + S.room.code;
+  return ovHead('Invite people', 'Three ways in, all landing on the same moment.') +
+    '<div class="row" style="gap:20px;align-items:flex-start;flex-wrap:wrap"><canvas class="qr" width="240" height="240" style="width:160px;height:160px;border-radius:12px" aria-label="QR code for this room (sample)"></canvas>' +
+    '<div class="col grow" style="gap:12px;min-width:200px"><div><div class="xs mu">Room code</div><div style="font-family:Space Grotesk,sans-serif;font-size:34px;letter-spacing:.08em" id="sh-code">' + esc(S.room.code) + '</div></div>' +
+    '<div class="row" style="gap:8px"><input class="input" readonly value="' + esc(link) + '" aria-label="Room link" style="font-size:14px"><button type="button" class="btn" data-act="copy" data-v="' + esc(link) + '">Copy</button></div>' +
+    '<button type="button" class="btn sm" data-act="regen" style="align-self:flex-start">New code and link</button></div></div>' +
+    '<div class="swrow" style="margin-top:16px;border-top:1px solid var(--ln);padding-top:12px"><span><span class="b">Show to people nearby</span><span class="sm mu" style="display:block">People on the same network see this room on their home screen. Browsers can’t scan a local network, so this groups by shared internet address.</span></span><button type="button" class="sw" aria-pressed="' + S.room.nearby + '" aria-label="Show to people nearby" data-act="nearby"><span></span></button></div>';
+};
+OV.host = () => {
+  const r = S.room, seg = (act, cur, opts) => '<div class="seg" role="group">' + opts.map(([v, n]) => '<button type="button" aria-pressed="' + (cur === v) + '" data-act="' + act + '" data-v="' + v + '">' + n + '</button>').join('') + '</div>';
+  const sw = (k, txt, sub) => '<div class="swrow"><span><span class="b">' + txt + '</span>' + (sub ? '<span class="sm mu" style="display:block">' + sub + '</span>' : '') + '</span><button type="button" class="sw" aria-pressed="' + r[k] + '" aria-label="' + txt + '" data-act="hsw" data-k="' + k + '"><span></span></button></div>';
+  return ovHead('Host tools', 'Changes apply to everyone at once.') +
+    (S.waiting.length ? '<div class="note" style="flex-direction:column;margin-bottom:14px"><b>Waiting to join · ' + S.waiting.length + '</b>' + S.waiting.map(w => '<div class="row between" style="width:100%"><span>' + esc(w.name) + '</span><span class="row" style="gap:6px"><button type="button" class="btn sm pri" data-act="admit" data-id="' + w.id + '">Let in</button><button type="button" class="btn sm" data-act="decline" data-id="' + w.id + '">Decline</button></span></div>').join('') + '</div>' : '') +
+    '<div class="col" style="gap:14px"><div><div class="sm mu" style="margin-bottom:6px">Who can join</div>' + seg('hacc', r.access, [['open', 'Anyone with the link'], ['approval', 'Ask me first'], ['locked', 'Locked']]) + '</div>' +
+    '<div><div class="sm mu" style="margin-bottom:6px">Who controls the music</div>' + seg('hmode', r.democratic ? 'd' : 'h', [['h', 'Just me'], ['d', 'Everyone']]) + '</div>' +
+    '<div class="swrow"><span><span class="b">Guest limit</span><span class="sm mu" style="display:block">' + S.people.length + ' here now</span></span><span class="stepper"><button type="button" class="ib s" data-act="hlimit" data-d="-1" aria-label="Lower limit">−</button><span class="tnum">' + r.limit + '</span><button type="button" class="ib s" data-act="hlimit" data-d="1" aria-label="Raise limit">+</button></span></div>' +
+    '<div>' + sw('guestQueue', 'Guests can add songs') + sw('skipVote', 'Vote to skip', 'Half the room agreeing skips the song.') + sw('autoContinue', 'Surprise me', 'Keep the room going when the queue ends.') + sw('listed', 'List publicly', 'Public rooms play YouTube only — Library songs leave the queue.') + '</div>' +
+    '<div class="row between wr" style="border-top:1px solid var(--ln);padding-top:14px"><span class="xs dim">Temporary room · ends 30 minutes after everyone leaves</span><button type="button" class="btn sm danger" data-act="endroom">End room for everyone</button></div></div>';
+};
+OV.person = () => {
+  const p = S.people.find(x => x.id === S.pm); if (!p) return ovHead('Gone', 'They already left.');
+  return ovHead(personHTML(p), p.st === 'listening' ? 'Listening now' : p.st) + '<div class="col" style="gap:8px">' +
+    '<button type="button" class="btn" data-act="mute" data-id="' + p.id + '">' + (p.muted ? 'Let them chat again' : 'Mute in chat') + '</button>' +
+    '<button type="button" class="btn" data-act="makehost" data-id="' + p.id + '">' + I.crown + 'Make them the host</button>' +
+    '<button type="button" class="btn danger" data-act="kick" data-id="' + p.id + '">Remove from room</button></div>';
+};
+OV.confirm = () => { const c = S.confirm || {}; return '<h2 id="ov-t">' + esc(c.title) + '</h2><p class="mu" style="margin:10px 0 20px">' + esc(c.body) + '</p><div class="row" style="justify-content:flex-end;gap:8px"><button type="button" class="btn" data-act="close">Cancel</button><button type="button" class="btn ' + (c.danger ? 'danger' : 'pri') + '" data-act="yes">' + esc(c.yes) + '</button></div>'; };
+OV.index = () => {
+  const L = [['home', 'Home', 'Three devices in lockstep'], ['create', 'Start a room', 'Form with a live preview'], ['join', 'Join', 'Invite, duplicate names, access modes'], ['room', 'Room', 'The whole listening room'], ['public', 'Public rooms', 'Themed night, vibes, reports'], ['history', 'Your listening', 'Sessions and saved songs'], ['instance', 'This instance', 'Sources, allowance, self-hosting'], ['states', 'Messages', 'Every failure, in plain words']];
+  return ovHead('All screens', 'Everything here works. Sample people move around on their own.') + '<div class="grid2" style="gap:8px">' + L.map(([g, n, d]) => '<button type="button" class="opt" data-go="' + g + '" style="text-align:left"><span><span class="b">' + n + '</span><span class="sm mu" style="display:block">' + d + '</span></span></button>').join('') + '</div>' +
+    '<div class="swrow" style="margin-top:14px;border-top:1px solid var(--ln);padding-top:12px"><span><span class="b">You are the host</span><span class="sm mu" style="display:block">Switch off to see the room as a guest.</span></span><button type="button" class="sw" aria-pressed="' + S.isHost + '" aria-label="You are the host" data-act="role"><span></span></button></div>';
+};
+let lastFocus = null, CONFIRM_FN = null;
+function renderOv() {
+  const o = $('#ov');
+  if (!S.overlay) { o.innerHTML = ''; return; }
+  const narrow = ['confirm', 'person'].includes(S.overlay) ? ' narrow' : '';
+  o.innerHTML = '<div class="ov" role="dialog" aria-modal="true" aria-labelledby="ov-t"><div class="ov-bg" data-act="close"></div><div class="sheet' + narrow + '">' + OV[S.overlay]() + '</div></div>';
+  o.querySelectorAll('canvas.qr').forEach(drawQR);
+}
+function openOv(k) { if (!S.overlay) lastFocus = document.activeElement; S.overlay = k; renderOv(); const f = $('#ov .sheet input:not([readonly]), #ov .sheet button'); if (f) f.focus(); }
+function closeOv() { S.overlay = null; renderOv(); if (lastFocus && document.body.contains(lastFocus)) lastFocus.focus(); lastFocus = null; }
+function ask(title, body, yes, fn, danger) { S.confirm = {title, body, yes, danger}; CONFIRM_FN = fn; openOv('confirm'); }
+
+/* ---------- painting ---------- */
+const PARTS = {np:['p-np', () => npHTML()], sound:['p-sound', () => soundHTML()], queue:['p-queue', () => queueHTML()], side:['p-side', () => sideHTML()], chatlist:['p-chatlist', () => chatListHTML()], people:['p-people', () => peopleHTML()], notes:['p-notes', () => notesHTML()], vote:['p-vote', () => voteHTML()], banner:['p-banner', () => bannerHTML()], sync:['p-sync', () => syncHTML()]};
+function paint(...ids) { ids.forEach(id => { const p = PARTS[id], el = p && document.getElementById(p[0]); if (el) el.innerHTML = p[1](); }); }
+function paintRoom() { if (S.screen !== 'room') return; paint('np', 'sound', 'queue', 'sync', 'banner'); const pnl = document.getElementById('p-panel'); if (pnl && S.tab !== 'chat') pnl.innerHTML = panelHTML(); }
+function render() {
+  const a = document.activeElement, keep = a && a.id ? {id:a.id, v:a.value, s:a.selectionStart} : null;
+  $('#app').innerHTML = V[S.screen]();
+  document.querySelectorAll('#app canvas.qr').forEach(drawQR);
+  scrollChat();
+  if (keep) { const el = document.getElementById(keep.id); if (el) { if (keep.v !== undefined && el.value !== undefined) el.value = keep.v; el.focus(); try { el.setSelectionRange(keep.s, keep.s); } catch (e) {} } }
+  renderOv();
+}
+
+/* ---------- room behaviour ---------- */
+const availSrc = () => libSearchable() ? ['lib', 'yt'] : ['yt'];
+function surprisePick() {
+  const ok = availSrc(), used = new Set([S.curId].concat(S.queue.map(q => q.tid)));
+  const pool = CAT.filter(t => t.id !== 't13' && ok.includes(t.src) && !used.has(t.id));
+  return (pool.length ? rnd(pool) : rnd(CAT.filter(t => ok.includes(t.src) && t.id !== 't13'))).id;
+}
+function ensureSurprise() {
+  S.queue = S.queue.filter(q => !q.auto || S.room.autoContinue);
+  if (S.room.autoContinue && !S.queue.some(q => q.auto)) S.queue.push({id:uid(), tid:surprisePick(), by:'', auto:true});
+  S.queue.sort((a, b) => (a.auto ? 1 : 0) - (b.auto ? 1 : 0));
+}
+function advance(skipped) {
+  const q = S.queue.shift();
+  if (!q) { setPlaying(false); setPos(0); sys('The queue ended. Add a song to keep going.'); paintRoom(); audioState(); return; }
+  S.curId = q.tid; S.curBy = q.auto ? 'auto' : q.by; setPos(0); S.vote = null;
+  ensureSurprise();
+  sys((skipped ? 'Skipped. ' : '') + 'Now playing ' + track(q.tid).t + ' · ' + (isLib(track(q.tid)) ? 'Library' : 'YouTube'));
+  audioTrackChange(); paintRoom();
+  if (S.screen === 'room' && S.tab === 'notes') paint('notes');
+}
+function addTrack(tid, by) {
+  S.queue.push({id:uid(), tid, by}); ensureSurprise();
+  sys(by + ' added ' + track(tid).t + ' · ' + (isLib(track(tid)) ? 'Library' : 'YouTube')); paint('queue');
+}
+function dropLibrary() {
+  const was = S.queue.length; S.queue = S.queue.filter(q => track(q.tid).src !== 'lib'); ensureSurprise();
+  if (cur().src === 'lib' && (S.room.listed || !S.libraryOn)) { S.queue.unshift({id:uid(), tid:surprisePick(), by:'', auto:true}); advance(true); }
+  else paintRoom();
+  return was - S.queue.length;
+}
+const LINES = ['this transition 🔥', 'who added this, legend', 'turning it up', 'ok immersive on headphones is something else', 'saving this one', 'again tomorrow?', 'the bassline!!', 'this is so smooth', 'can we get the slowed version next', 'perfect for the rain outside'];
+function ambient() {
+  if (S.screen !== 'room' || document.hidden) return;
+  const live = S.people.filter(p => !p.me && p.st === 'listening'); if (!live.length) return;
+  const who = rnd(live), r = Math.random();
+  if (r < .38) { if (!who.muted) pushChat({pid:who.id, text:rnd(LINES), time:clock()}); }
+  else if (r < .6) { const e = rnd(['🔥', '💜', '🎧', '🙌', '✨']); spawn(e); setTimeout(() => spawn(e), 220); if (Math.random() < .5) setTimeout(() => spawn(rnd(['🔥', '💜', '✨'])), 480); }
+  else if (r < .7 && S.room.guestQueue && S.queue.filter(q => !q.auto).length < 6) addTrack(surprisePick(), who.name);
+  else if (r < .84) { const p = rnd(S.people.filter(x => !x.me)); p.st = p.st === 'listening' ? rnd(['idle', 'away']) : 'listening'; paint('people'); }
+  else if (r < .92 && S.isHost && S.room.access === 'approval' && S.waiting.length < 3) {
+    const n = rnd(['Zoya', 'Kabir', 'Nina', 'Omar', 'Tara']); S.waiting.push({id:uid(), name:n, since:Date.now()}); toast(n + ' is asking to join'); render();
+  } else { const t = cur(); (S.notes[t.id] = S.notes[t.id] || []).push({at:Math.floor(pos()), who:who.name, text:rnd(['this part!', 'listen to the left channel here', 'chills', 'the drop'])}); paint('np', 'notes'); }
+}
+function startVote() {
+  const n = S.people.filter(p => p.st === 'listening').length;
+  S.vote = {yes:1, need:Math.max(2, Math.ceil(n / 2)), secs:20}; sys(S.myName + ' asked to skip ' + cur().t); paint('np');
+}
+function voteTick() {
+  const v = S.vote; if (!v) return;
+  v.secs--; if (Math.random() < .3) v.yes++;
+  if (v.yes >= v.need) { S.vote = null; sys('Enough people agreed — skipping.'); advance(true); return; }
+  if (v.secs <= 0) { S.vote = null; sys('Not enough votes, so the song plays on.'); paint('np'); return; }
+  paint('vote');
+}
+
+/* ---------- actions ---------- */
+const go = h => { if (location.hash.slice(1) === h) route(); else location.hash = h; };
+const newCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', p = () => A[Math.floor(Math.random() * A.length)]; return p() + p() + p() + '-' + p() + p() + p(); };
+function copy(text) { const ok = () => toast('Copied'), no = () => toast('Copying is blocked here — select the text instead.'); try { navigator.clipboard.writeText(text).then(ok, no); } catch (e) { no(); } }
+const ACT = {
+  index: () => openOv('index'), close: closeOv,
+  yes: () => { const f = CONFIRM_FN; CONFIRM_FN = null; closeOv(); if (f) f(); },
+  role: () => { setPeople(!S.isHost, S.isHost ? S.joinName : 'Asha'); if (!S.isHost) S.waiting = []; toast(S.isHost ? 'You’re the host again' : 'Now seeing the room as ' + S.myName + ', a guest'); renderOv(); render(); },
+  cset: el => { S.create[el.dataset.k] = el.dataset.v; render(); },
+  climit: el => { S.create.limit = Math.max(2, Math.min(50, S.create.limit + +el.dataset.d)); $('#c-limit').textContent = S.create.limit; },
+  clisted: () => { S.create.listed = !S.create.listed; render(); },
+  leave: () => { go('home'); toast(S.isHost ? 'You left. The room keeps playing; Priya would take over as host.' : 'You left the room. The link still works if you come back.'); },
+  share: () => openOv('share'), host: () => openOv('host'), search: () => { S.search.done = false; S.search.q = ''; openOv('search'); },
+  tab: el => { S.tab = el.dataset.tab; if (S.tab === 'chat') S.unread = 0; paint('side'); scrollChat(); },
+  unbanner: () => { S.banner = null; paint('banner'); },
+  toggle: () => { setPlaying(!S.playing); sys(S.myName + (S.playing ? ' pressed play' : ' paused for everyone')); paint('np'); audioState(); },
+  restart: () => { setPos(0); sys(S.myName + ' restarted the song'); },
+  next: () => advance(true),
+  fav: () => { const id = cur().id, i = S.favs.indexOf(id); if (i < 0) { S.favs.push(id); toast('Saved to your songs'); } else S.favs.splice(i, 1); paint('np'); },
+  seek: (el, e) => { if (!canControl()) return toast(hostName() + ' controls playback in this room'); const r = el.getBoundingClientRect(); setPos(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * cur().d); sys(S.myName + ' moved the room to ' + fmt(pos())); },
+  note: el => { const c = (S.notes[cur().id] || [])[+el.dataset.i]; if (c) toast(c.who + ' at ' + fmt(c.at) + ': ' + c.text); },
+  notejump: el => { if (!canControl()) return toast('Only ' + hostName() + ' can move the room'); setPos(+el.dataset.at); },
+  vote: startVote,
+  audio: () => { startAudio(); paint('np'); },
+  imm: () => { S.imm = !S.imm; applyAudio(); paint('sound'); },
+  preset: el => { S.preset = el.dataset.k; if (!S.imm) S.imm = true; applyAudio(); paint('sound'); if (!S.audio) toast('Start the demo sound to hear the difference'); },
+  cf: () => { S.comfort.crossfade = !S.comfort.crossfade; paint('sound'); },
+  norm: () => { S.comfort.normalise = !S.comfort.normalise; applyAudio(); paint('sound'); },
+  night: () => { S.comfort.night = !S.comfort.night; applyAudio(); paint('sound'); },
+  qup: el => { const i = S.queue.findIndex(q => q.id === el.dataset.id); if (i > 0) { [S.queue[i - 1], S.queue[i]] = [S.queue[i], S.queue[i - 1]]; paint('queue'); } },
+  qdel: el => { S.queue = S.queue.filter(q => q.id !== el.dataset.id); ensureSurprise(); paint('queue'); },
+  react: el => { spawn(el.dataset.e); setTimeout(() => spawn(el.dataset.e), 160); },
+  report: el => { S.chat = S.chat.filter(m => m.id !== el.dataset.id); paint('chatlist'); toast('Reported and hidden for you. A moderator will look at it.'); },
+  admit: el => { const w = S.waiting.find(x => x.id === el.dataset.id); if (!w) return; if (S.people.length >= S.room.limit) return toast('The room is at its limit of ' + S.room.limit + '. Raise it in host tools first.'); S.waiting = S.waiting.filter(x => x !== w); S.people.push({id:w.id, name:w.name, role:'', st:'listening', muted:false}); sys(w.name + ' joined the room'); render(); },
+  decline: el => { S.waiting = S.waiting.filter(x => x.id !== el.dataset.id); render(); },
+  mute: el => { const p = S.people.find(x => x.id === el.dataset.id); if (!p) return; p.muted = !p.muted; toast(p.name + (p.muted ? ' can no longer chat' : ' can chat again')); paint('people'); if (S.overlay) renderOv(); },
+  pmenu: el => { S.pm = el.dataset.id; openOv('person'); },
+  makehost: el => { const p = S.people.find(x => x.id === el.dataset.id); if (!p) return; ask('Make ' + p.name + ' the host?', 'They’ll control the room and its settings. You’ll become a guest.', 'Make host', () => { S.people.forEach(x => x.role = ''); p.role = 'host'; S.isHost = false; sys(p.name + ' is now the host'); render(); }); },
+  kick: el => { const p = S.people.find(x => x.id === el.dataset.id); if (!p) return; ask('Remove ' + p.name + '?', 'They’ll leave the room now. They can come back with the link unless the room is locked.', 'Remove', () => { S.people = S.people.filter(x => x !== p); sys(p.name + ' was removed'); render(); }, true); },
+  ssrc: el => { S.search.src = el.dataset.v; if (S.search.done) runSearch(false); else renderOv(); },
+  add: el => { const t = track(el.dataset.tid); if (!S.isHost && !S.room.guestQueue) return toast('The host is choosing the music'); addTrack(t.id, S.myName); el.textContent = 'Queued'; el.disabled = true; el.classList.remove('pri'); toast('Added ' + t.t + (t.src === 'lib' ? ' — immersive sound will be on for it' : '')); },
+  copy: el => copy(el.dataset.v),
+  regen: () => { S.room.code = newCode(); renderOv(); render(); toast('New code ' + S.room.code + '. The old link no longer works.'); },
+  nearby: () => { S.room.nearby = !S.room.nearby; renderOv(); },
+  hacc: el => { S.room.access = el.dataset.v; sys('The host set the room to ' + {open:'open to anyone with the link', approval:'ask to join', locked:'locked'}[S.room.access]); renderOv(); render(); },
+  hmode: el => { S.room.democratic = el.dataset.v === 'd'; renderOv(); render(); },
+  hlimit: el => { S.room.limit = Math.max(Math.max(2, S.people.length), Math.min(50, S.room.limit + +el.dataset.d)); renderOv(); paint('people'); },
+  hsw: el => {
+    const k = el.dataset.k;
+    if (k === 'listed' && !S.room.listed) return ask('List this room publicly?', 'Anyone can find and join it. Public rooms play YouTube only, so Library songs will leave the queue and immersive sound won’t be available.', 'List it', () => { S.room.listed = true; const n = dropLibrary(); toast('Listed publicly' + (n ? ' · ' + n + ' Library song' + (n > 1 ? 's' : '') + ' left the queue' : '')); render(); });
+    S.room[k] = !S.room[k]; if (k === 'autoContinue') ensureSurprise(); renderOv(); render();
+  },
+  endroom: () => ask('End the room for everyone?', 'Everyone is sent out and the queue is cleared. Chat is gone for good.', 'End room', () => { go('home'); toast('Room ended. Thanks for hosting.'); seedRoom(); }, true),
+  filter: el => { S.filter = el.dataset.v; render(); },
+  remind: () => { S.reminded = !S.reminded; render(); if (S.reminded) toast('We’ll remind you on this device when doors open'); },
+  rreport: el => toast('Reported “' + ROOMS[+el.dataset.i].name + '”. A moderator will review it.'),
+  pjoin: el => { const r = ROOMS[+el.dataset.i]; Object.assign(S.room, {name:r.name, listed:true, access:'open', democratic:false, code:newCode()}); S.curId = r.tid; S.curBy = r.host; setPos(Math.random() * 60); setPeople(false, S.joinName); S.people.find(p => p.role === 'host').name = r.host; S.queue = []; ensureSurprise(); addTrack(surprisePick(), r.host); go('join'); },
+  histtab: el => { S.histTab = el.dataset.v; render(); },
+  hopen: el => { const h = S.hist.find(x => x.id === el.dataset.id); h.open = !h.open; render(); },
+  hdel: el => { const h = S.hist.find(x => x.id === el.dataset.id); ask('Delete this session?', 'Its songs and pinned comments are removed from this server. This can’t be undone.', 'Delete', () => { S.hist = S.hist.filter(x => x !== h); render(); toast('Session deleted'); }, true); },
+  hdelall: () => ask('Delete all your history?', 'Every session, saved song and pinned comment you made is removed from this server. This can’t be undone.', 'Delete everything', () => { S.hist = []; S.favs = []; render(); toast('All history deleted'); }, true),
+  unfav: el => { S.favs = S.favs.filter(x => x !== el.dataset.tid); render(); },
+  favq: el => { addTrack(el.dataset.tid, S.myName); toast('Queued in ' + S.room.name); },
+  lib: () => { S.libraryOn = !S.libraryOn; if (!S.libraryOn) dropLibrary(); render(); toast(S.libraryOn ? 'Library on — immersive sound is back for its songs' : 'Library off — rooms play YouTube only'); },
+  ytkey: () => { S.ytKey = !S.ytKey; render(); },
+  qout: () => { S.quotaOut = !S.quotaOut; render(); },
+  copycmd: el => copy(CMDS[+el.dataset.i][1]),
+  showstate: el => { S.banner = STATES[+el.dataset.i][0] + ' — ' + STATES[+el.dataset.i][1]; go('room'); }
+};
+function runSearch(spend) {
+  const s = S.search, q = s.q.trim();
+  s.done = true; s.link = /(youtube\.com\/watch\?v=|youtu\.be\/)/i.test(q);
+  const key = q.toLowerCase(); S.searchCache = S.searchCache || {};
+  s.cached = !!S.searchCache[key];
+  if (spend && !s.link && s.src !== 'lib' && S.ytKey && !S.quotaOut && !s.cached) { S.quotaUsed++; S.searchCache[key] = 1; if (S.quotaUsed >= 100) { S.quotaOut = true; toast('That used the last of today’s YouTube allowance'); } }
+  renderOv(); const i = $('#s-q'); if (i) i.focus();
+}
+const IN = {
+  cname: el => { S.create.name = el.value; $('#c-prev').textContent = el.value || 'Untitled room'; },
+  cyou: el => { S.create.you = el.value; $('#c-host').textContent = 'Hosted by ' + (el.value || '…'); },
+  jname: el => { S.joinName = el.value; const nm = el.value.trim().toLowerCase(), n = S.people.filter(p => !p.me && p.name.trim().toLowerCase() === nm).length, d = $('#j-dupe');
+    d.hidden = !n || !nm; if (n) $('#j-dupe-t').innerHTML = 'Someone called ' + esc(el.value.trim()) + ' is already here, so you’ll show as <b>' + esc(el.value.trim()) + ' #' + (n + 1) + '</b>. Pick another name if you’d rather.'; },
+  volume: el => { S.volume = +el.value; applyAudio(); },
+  intensity: el => { S.intensity = +el.value; $('#v-int').textContent = S.intensity + '%'; applyAudio(); },
+  eq: el => { const k = el.dataset.k; S.eq[k] = +el.value; $('#v-eq-' + k).textContent = (S.eq[k] > 0 ? '+' : '') + S.eq[k] + ' dB'; applyAudio(); }
+};
+const FORM = {
+  code: f => { const v = f.querySelector('input').value.trim(); if (!v) return toast('Type the room code you were given'); go('join'); },
+  create: () => {
+    const c = S.create; seedRoom();
+    Object.assign(S.room, {name:c.name.trim() || 'Untitled room', access:c.access, democratic:c.mode === 'democratic', limit:c.limit, listed:c.listed, code:newCode()});
+    setPeople(true, c.you.trim() || 'Host'); S.curId = 't1'; S.curBy = S.myName; setPos(0); S.playing = true;
+    if (S.room.listed) dropLibrary();
+    S.chat.push({id:uid(), sys:1, text:'You started ' + S.room.name + '. Sample listeners are here so you can see it busy.'});
+    go('room'); toast('Room ready — invite people with the code ' + S.room.code);
+  },
+  join: () => {
+    const n = S.joinName.trim(); if (!n) return toast('Add your name first');
+    if (S.room.access === 'locked') return toast('This room is locked');
+    if (S.people.length >= S.room.limit) return toast('This room is full');
+    if (S.room.access === 'approval') { S.waitSecs = 0; go('waiting'); return; }
+    setPeople(false, n); if (!S.audio) startAudio(); sys(n + ' joined the room'); go('room');
+  },
+  chat: f => { const i = f.querySelector('input'), v = i.value.trim(); if (!v) return; i.value = ''; pushChat({pid:'me', text:v, time:clock()});
+    if (Math.random() < .6) setTimeout(() => { const o = S.people.filter(p => !p.me && p.st === 'listening' && !p.muted); if (o.length) pushChat({pid:rnd(o).id, text:rnd(['haha yes', 'agreed', '💜', 'same', 'right??']), time:clock()}); }, 1800); },
+  note: f => { const i = f.querySelector('input'), v = i.value.trim(); if (!v) return; const t = cur(); (S.notes[t.id] = S.notes[t.id] || []).push({at:Math.floor(pos()), who:S.myName, text:v}); i.value = ''; paint('np', 'notes'); toast('Pinned at ' + fmt(pos())); },
+  search: f => { S.search.q = f.querySelector('input').value; runSearch(true); }
+};
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); go(g.dataset.go); return; }
+  const a = e.target.closest('[data-act]'); if (a && ACT[a.dataset.act] && !a.disabled) ACT[a.dataset.act](a, e);
+});
+document.addEventListener('input', e => { const el = e.target.closest('[data-in]'); if (el && IN[el.dataset.in]) IN[el.dataset.in](el); });
+document.addEventListener('submit', e => { const f = e.target.closest('form[data-form]'); if (f) { e.preventDefault(); FORM[f.dataset.form](f); } });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && S.overlay) closeOv();
+  if (e.key === 'Tab' && S.overlay) { const fs = [...document.querySelectorAll('#ov .sheet button:not([disabled]), #ov .sheet input')]; if (!fs.length) return; const f = fs[0], l = fs[fs.length - 1];
+    if (e.shiftKey && document.activeElement === f) { e.preventDefault(); l.focus(); } else if (!e.shiftKey && document.activeElement === l) { e.preventDefault(); f.focus(); } }
+});
+
+/* ---------- clocks ---------- */
+setInterval(() => {
+  const t = cur(), p = pos();
+  if (p >= t.d) { advance(false); return; }
+  if (S.screen === 'room') { const tp = document.getElementById('t-pos'); if (tp) tp.textContent = fmt(p); const na = document.getElementById('note-at'); if (na) na.textContent = fmt(p); }
+  else if (S.screen === 'home') { document.querySelectorAll('.hp').forEach(el => el.style.width = (p / t.d * 100) + '%'); document.querySelectorAll('.hp-t').forEach(el => el.textContent = fmt(p)); }
+  else if (S.screen === 'join') { const j = document.getElementById('j-prog'); if (j) j.style.width = (p / t.d * 100) + '%'; }
+}, 250);
+let secs = 0;
+setInterval(() => {
+  secs++;
+  if (S.screen === 'room') {
+    voteTick();
+    S.sync = isLib(cur()) ? 3 + Math.floor(Math.random() * 18) : 40 + Math.floor(Math.random() * 150);
+    const sm = document.getElementById('sync-ms'); if (sm) sm.textContent = S.sync;
+    if (secs % 7 === 0) ambient();
+  }
+  if (S.screen === 'waiting') { S.waitSecs++; const w = document.getElementById('w-secs'); if (w) w.textContent = 'Waiting ' + S.waitSecs + ' s';
+    if (S.waitSecs >= 6) { setPeople(false, S.joinName.trim()); sys(S.joinName.trim() + ' joined the room'); go('room'); toast(hostName() + ' let you in'); } }
+  if (S.party > 0) { S.party--; const pc = document.getElementById('party-cd'); if (pc) pc.textContent = hms(S.party); }
+}, 1000);
+
+/* ---------- canvases ---------- */
+function fit(c) { const r = c.getBoundingClientRect(), w = Math.round(r.width * dpr), h = Math.round(r.height * dpr); if (w && h && (c.width !== w || c.height !== h)) { c.width = w; c.height = h; } return c.getContext('2d'); }
+const WAVES = {};
+function waveData(id) {
+  if (WAVES[id]) return WAVES[id];
+  let s = 0; for (const ch of id) s = s * 31 + ch.charCodeAt(0);
+  const r = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+  const out = []; let v = .5; for (let i = 0; i < 140; i++) { v += (r() - .5) * .35; v = Math.max(.18, Math.min(1, v)); const env = Math.min(1, i / 10, (140 - i) / 10); out.push(Math.max(.12, v * (.35 + .65 * env))); }
+  return WAVES[id] = out;
+}
+const fbuf = new Uint8Array(64);
+function frame() {
+  const wv = document.getElementById('wave');
+  if (wv) {
+    const g = fit(wv), W = wv.width, H = wv.height, d = waveData(S.curId), n = d.length, bw = W / n, f = pos() / cur().d;
+    g.clearRect(0, 0, W, H);
+    for (let i = 0; i < n; i++) { const h = d[i] * H * .9; g.fillStyle = i / n < f ? '#FF7A59' : '#3A2F44'; g.fillRect(i * bw + bw * .2, (H - h) / 2, bw * .6, h); }
+    g.fillStyle = '#F3EEF6'; g.fillRect(f * W - dpr, 0, 2 * dpr, H);
+  }
+  const vs = document.getElementById('vis');
+  if (vs) {
+    const g = fit(vs), W = vs.width, H = vs.height, live = A.ctx && S.audio && audible();
+    if (live) A.n.an.getByteFrequencyData(fbuf); else fbuf.fill(0);
+    g.clearRect(0, 0, W, H);
+    const n = 48, bw = W / n, gr = g.createLinearGradient(0, H, 0, 0); gr.addColorStop(0, '#CDB8FF'); gr.addColorStop(1, '#FF7A59');
+    g.fillStyle = gr;
+    for (let i = 0; i < n; i++) { const k = Math.abs(i - n / 2) / (n / 2), v = fbuf[Math.floor(k * 40)] / 255, h = Math.max(2 * dpr, v * H * .92); g.globalAlpha = live ? .95 : .35; g.fillRect(i * bw + bw * .18, H - h, bw * .64, h); }
+    g.globalAlpha = 1;
+  }
+  requestAnimationFrame(frame);
+}
+function drawQR(c) {
+  const g = c.getContext('2d'), N = 25, sz = c.width / (N + 4); let s = 0; for (const ch of S.room.code + 'lt') s = s * 33 + ch.charCodeAt(0);
+  const r = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#17121C';
+  const finder = (x, y) => { for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) { const e = i === 0 || i === 6 || j === 0 || j === 6, core = i >= 2 && i <= 4 && j >= 2 && j <= 4; if (e || core) g.fillRect((x + i + 2) * sz, (y + j + 2) * sz, sz, sz); } };
+  const inF = (i, j) => (i < 8 && j < 8) || (i > N - 9 && j < 8) || (i < 8 && j > N - 9);
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (!inF(i, j) && r() < .48) g.fillRect((i + 2) * sz, (j + 2) * sz, sz + .5, sz + .5);
+  finder(0, 0); finder(N - 7, 0); finder(0, N - 7);
+}
+
+/* ---------- routing ---------- */
+const layoutFor = () => innerWidth >= 1180 ? '3' : innerWidth >= 860 ? '2' : '1';
+function route() {
+  const h = location.hash.slice(1);
+  S.screen = V[h] ? h : 'home'; S.overlay = null; S.layout = layoutFor();
+  if (S.screen === 'room' && S.tab === 'chat') S.unread = 0;
+  render(); audioState(); scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const l = layoutFor(); if (l !== S.layout) { S.layout = l; if (S.screen === 'room') render(); } }, 150); });
+document.addEventListener('visibilitychange', () => { if (A.ctx) audioState(); });
+
+seedRoom(); ensureSurprise(); route(); requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

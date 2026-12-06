@@ -1,0 +1,5 @@
+# Keep the repository LF everywhere; CI, Docker and rustfmt expect it.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.woff2 binary
