@@ -1,0 +1,10 @@
+# The single source of truth for the Rust toolchain: local builds, CI and the
+# Dockerfile all resolve through this file. rustup installs the listed
+# components and targets on first use.
+[toolchain]
+channel = "stable"
+profile = "minimal"
+components = ["rustfmt", "clippy"]
+# Release targets: static musl binaries for x86-64 and the Raspberry Pi
+# (TDD §16.2). Builds are cross-compiled with cargo-zigbuild — see Dockerfile.
+targets = ["x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl"]

@@ -1,0 +1,97 @@
+# cargo-deny configuration — https://embarkstudios.github.io/cargo-deny/
+# Run: cargo deny check        (CI runs it on every push; plan task A9)
+#
+# Purpose: NFR-15.12 — nothing may require a paid or proprietary service or
+# component — and keeping BOTH candidate project licences (MIT and
+# AGPL-3.0, plan task A1) open until the choice is made.
+
+[graph]
+# Only the platforms we build or develop on; avoids failing on dependencies
+# that are only pulled in for platforms we never ship.
+targets = [
+    "x86_64-unknown-linux-musl",
+    "aarch64-unknown-linux-musl",
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-apple-darwin",
+    "aarch64-apple-darwin",
+]
+all-features = false
+
+# ---------------------------------------------------------------------------
+[advisories]
+# Vulnerabilities are always errors. Unmaintained/unsound crates fail only
+# when we depend on them directly; transitive ones are left to upstream.
+unmaintained = "workspace"
+unsound = "workspace"
+yanked = "warn"
+ignore = [
+    # { id = "RUSTSEC-0000-0000", reason = "…why it does not apply…" },
+]
+
+# ---------------------------------------------------------------------------
+[licenses]
+# Every licence below is compatible with releasing this project under MIT
+# AND under AGPL-3.0, and none of them imposes obligations on our own source.
+allow = [
+    # Permissive
+    "MIT",
+    "MIT-0",              # aws-lc-sys (rustls's default crypto provider)
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "BSL-1.0",            # Boost — permissive, GPL-compatible
+    "CC0-1.0",            # public-domain dedication
+    "Unicode-3.0",        # ICU4X data (idna/url → icu_*)
+    "Unicode-DFS-2016",   # older unicode-ident releases
+    "CDLA-Permissive-2.0", # webpki-roots / webpki-root-certs (Mozilla CA list)
+
+    # Weak, file-level copyleft. Needed for symphonia, the audio decoder the
+    # design is built on (TDD §5, §10). MPL-2.0 obligations attach only to the
+    # MPL files themselves, so it does not constrain an MIT choice; it is
+    # GPL/AGPL-compatible via its §3.3 Secondary Licence clause. Shipping a
+    # binary obliges us to tell recipients where the MPL source is (crates.io)
+    # — cover this with a third-party notice before the first release.
+    "MPL-2.0",
+]
+# Deliberately NOT allowed:
+# - GPL-*, AGPL-*, LGPL-*: strong copyleft would bind an MIT release; LGPL's
+#   relinking obligation is real for a statically linked musl binary.
+# - OpenSSL (the pre-3.0 OpenSSL/SSLeay licence): its advertising clause is
+#   GPL-incompatible, so it would rule out AGPL-3.0. Both rustls crypto
+#   providers are clear of it today (ring 0.17: Apache-2.0 AND ISC; aws-lc-sys
+#   0.4x: ISC/Apache-2.0/MIT/MIT-0/BSD-3-Clause), so this should never be needed.
+# - SSPL, BUSL, Commons Clause and other source-available licences: not
+#   open source (NFR-15.12).
+confidence-threshold = 0.93
+# The list is intentionally pre-emptive; don't warn about entries no current
+# dependency uses.
+unused-allowed-license = "allow"
+exceptions = [
+    # { crate = "name", allow = ["LICENSE-ID"] },  # with a comment justifying it
+]
+
+[licenses.private]
+# Skip our own unpublished crates (those with `publish = false`): the project
+# licence is still undecided (task A1), and our own licence is not a
+# dependency's.
+ignore = true
+
+# ---------------------------------------------------------------------------
+[bans]
+# Duplicate versions are reported, never fatal.
+multiple-versions = "warn"
+wildcards = "allow"
+highlight = "all"
+
+# ---------------------------------------------------------------------------
+[sources]
+# Dependencies come from crates.io only; anything else needs a reviewed entry.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

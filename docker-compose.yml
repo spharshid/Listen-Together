@@ -1,0 +1,43 @@
+# Listen Together — one service, one data volume (TDD §16.2).
+#
+#   docker compose up -d          # builds the image on first run
+#   open http://localhost:3000
+#
+# Nothing else is required: no database server, no cache, no external service
+# (NFR-15.11). Every key below is optional — absence degrades a feature and
+# never prevents startup (NFR-15.11 AC4). Put values in a .env file next to
+# this one rather than editing this file.
+
+services:
+  app:
+    image: listen-together
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      # The database — the entire durable state.
+      #
+      # A named volume, not ./data as in TDD §16.2: the container runs as
+      # uid 10001, and a host directory Docker creates on first run is owned by
+      # root, so the server could not create its database. A named volume
+      # inherits the image's ownership and works with no setup. To use a host
+      # directory instead (e.g. for simple backups):
+      #   mkdir -p data && sudo chown 10001:10001 data
+      # and replace the line below with  - "./data:/data"
+      # Back up the named volume with:
+      #   docker compose cp app:/data/listen-together.db ./backup.db
+      - data:/data
+      # The library, read-only. Point MUSIC_DIR at your music folder; files must
+      # be readable by uid 10001 (world-readable is the norm). An empty folder
+      # is fine — the library source simply has nothing in it.
+      - "${MUSIC_DIR:-./music}:/music:ro"
+    environment:
+      DATABASE_URL: /data/listen-together.db
+      LIBRARY_PATH: /music
+      # Optional — empty means "not configured" (NFR-15.11 AC4).
+      YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
+      LASTFM_API_KEY: ${LASTFM_API_KEY:-}
+
+volumes:
+  data:

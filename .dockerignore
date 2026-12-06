@@ -1,0 +1,34 @@
+# Keep the build context small and free of local state. The image is built
+# from sources only; web/dist is produced inside the build.
+
+# Build outputs
+target/
+**/target/
+web/dist/
+**/node_modules/
+*.tsbuildinfo
+
+# Runtime data — never baked into an image
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+
+# Repository and tooling metadata
+.git/
+.github/
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Docker files themselves
+Dockerfile
+.dockerignore
+docker-compose.yml

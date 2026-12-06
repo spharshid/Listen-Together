@@ -1,0 +1,211 @@
+# CI — plan task A9. Green on every push.
+#
+# Jobs run in parallel:
+#   rust    fmt · clippy · test · ts-rs drift · sqlx offline data · cargo-deny
+#   web     npm ci · typecheck · lint · test · build
+#   docker  multi-arch image build (amd64 + arm64) + `docker compose up` smoke test
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  rust:
+    name: Rust
+    # Same-repo PR branches are already covered by their push run; PRs only
+    # need their own run when they come from a fork.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    env:
+      # Compile against the committed .sqlx/ offline data, exactly as release
+      # and Docker builds do (they have no database). Only the sqlx check step
+      # below talks to a real database.
+      SQLX_OFFLINE: "true"
+    steps:
+      - uses: actions/checkout@v7
+
+      # rust-toolchain.toml is authoritative; this installs the same channel
+      # with the components CI needs.
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          # sqlx-cli has its own cache below, keyed on its version.
+          cache-bin: "false"
+
+      # rust-embed needs web/dist to exist at compile time. This job does not
+      # test the SPA — the web job builds it and the docker job embeds the real
+      # thing — so a one-file placeholder keeps the two jobs parallel instead
+      # of putting npm on the Rust critical path.
+      - name: Placeholder web/dist for rust-embed
+        run: |
+          if [ ! -f web/dist/index.html ]; then
+            mkdir -p web/dist
+            printf '<!doctype html>\n<title>Listen Together</title>\n' > web/dist/index.html
+          fi
+
+      - name: cargo fmt
+        run: cargo fmt --all --check
+
+      - name: cargo clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: cargo test
+        run: cargo test --workspace --locked
+
+      # protocol.gen.ts is generated from server/src/protocol.rs and committed.
+      # Fails if it is missing from git, stale, or if the export test silently
+      # stopped running (a renamed test would otherwise match zero tests).
+      - name: ts-rs drift check
+        run: |
+          set -o pipefail
+          cargo test -p listen-together --locked export_protocol 2>&1 | tee "$RUNNER_TEMP/export.log"
+          if ! grep -Eq '^test .*export_protocol.* \.\.\. ok$' "$RUNNER_TEMP/export.log"; then
+            echo "::error::No test named export_protocol ran — the ts-rs drift check is not protecting anything."
+            exit 1
+          fi
+          if ! git ls-files --error-unmatch web/src/protocol.gen.ts > /dev/null 2>&1; then
+            echo "::error file=web/src/protocol.gen.ts::protocol.gen.ts is not committed."
+            exit 1
+          fi
+          if ! git diff --exit-code -- web/src/protocol.gen.ts; then
+            echo "::error file=web/src/protocol.gen.ts::protocol.gen.ts is stale. Run 'cargo test -p listen-together export_protocol' and commit the result."
+            exit 1
+          fi
+
+      # sqlx-cli must match the sqlx crate, so its version is read from
+      # Cargo.lock rather than pinned here.
+      - name: Resolve sqlx-cli version
+        id: sqlx
+        run: |
+          version=$(awk '/^name = "sqlx"$/ { getline; gsub(/version = |"/, ""); print; exit }' Cargo.lock)
+          if [ -z "$version" ]; then
+            echo "::error file=Cargo.lock::sqlx not found in Cargo.lock."
+            exit 1
+          fi
+          case "$version" in
+            0.8.*) features=sqlite ;;
+            *)     features=sqlite,sqlx-toml ;;
+          esac
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "features=$features" >> "$GITHUB_OUTPUT"
+
+      - name: Cache sqlx-cli
+        id: sqlx-cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/bin/sqlx
+            ~/.cargo/bin/cargo-sqlx
+          key: sqlx-cli-${{ runner.os }}-${{ steps.sqlx.outputs.version }}-${{ steps.sqlx.outputs.features }}
+
+      - name: Install sqlx-cli
+        if: steps.sqlx-cache.outputs.cache-hit != 'true'
+        run: >-
+          cargo install sqlx-cli --locked
+          --version "=${{ steps.sqlx.outputs.version }}"
+          --no-default-features --features "${{ steps.sqlx.outputs.features }}"
+
+      # Builds a scratch database from the migrations, then checks that the
+      # committed .sqlx/ matches every query! macro in every target.
+      - name: sqlx offline data is current
+        env:
+          DATABASE_URL: sqlite://${{ runner.temp }}/sqlx-check.db
+          SQLX_OFFLINE: "false"
+        run: |
+          cargo sqlx database setup --source server/migrations
+          cargo sqlx prepare --check --workspace -- --all-targets --locked
+
+      - name: Install cargo-deny
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny
+
+      # Licences (NFR-15.12), advisories, bans, sources — see deny.toml.
+      - name: cargo deny
+        run: cargo deny check
+
+  web:
+    name: Web
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  docker:
+    name: Docker
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      # Both platforms cross-compile on the runner (no QEMU), proving the
+      # Raspberry Pi image builds on every push. Nothing is pushed.
+      - name: Build image (linux/amd64, linux/arm64)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          cache-from: type=gha,scope=docker
+          cache-to: type=gha,scope=docker,mode=max
+
+      - name: Load amd64 image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          tags: listen-together:latest
+          cache-from: type=gha,scope=docker
+
+      # UC-8 in miniature: the shipped compose file, no API keys, no setup.
+      - name: docker compose up (no API keys)
+        run: |
+          docker compose up -d --no-build
+          for _ in $(seq 1 30); do
+            if curl -fsS -o /dev/null http://127.0.0.1:3000/; then
+              echo "Server is up."
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::Server did not answer on :3000 within 30s."
+          docker compose ps
+          docker compose logs
+          exit 1
+
+      - name: docker compose down
+        if: always()
+        run: docker compose down -v

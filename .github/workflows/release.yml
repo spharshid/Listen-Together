@@ -1,0 +1,125 @@
+# Release — on a version tag, build static musl binaries for x86-64 and the
+# Raspberry Pi (aarch64) and attach them to the GitHub release (TDD §16.2).
+#
+# The binaries come from the Dockerfile's `binary` stage, so a release binary
+# and the container image are built by one recipe: cargo-zigbuild with
+# `zig cc` as the C toolchain for bundled SQLite, cross-compiling on the
+# runner (no QEMU). See the header of Dockerfile.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build binaries
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build static binaries (amd64, arm64)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: binary
+          platforms: linux/amd64,linux/arm64
+          outputs: type=local,dest=out
+          cache-from: type=gha,scope=docker
+
+      - name: Verify static linking
+        run: |
+          set -eu
+          check() { # file, expected arch string
+            info=$(file -b "$1")
+            echo "$1: $info"
+            grep -q "$2" <<< "$info" || { echo "::error::$1 is not $2"; exit 1; }
+            grep -Eq 'statically linked|static-pie linked' <<< "$info" \
+              || { echo "::error::$1 is not statically linked"; exit 1; }
+          }
+          check out/linux_amd64/listen-together "x86-64"
+          check out/linux_arm64/listen-together "ARM aarch64"
+
+      # `./listen-together` on a bare host is a complete deployment: no keys,
+      # no config, default port and database path (NFR-15.11 AC4).
+      - name: Smoke test (bare x86-64 binary, no API keys)
+        run: |
+          set -eu
+          dir=$(mktemp -d)
+          cp out/linux_amd64/listen-together "$dir/"
+          cd "$dir"
+          mkdir -p data
+          ./listen-together > server.log 2>&1 &
+          pid=$!
+          up=0
+          for _ in $(seq 1 30); do
+            if curl -fsS -o /dev/null http://127.0.0.1:3000/; then up=1; break; fi
+            sleep 1
+          done
+          kill "$pid" 2>/dev/null || true
+          if [ "$up" != 1 ]; then
+            echo "::error::Binary did not answer on :3000 within 30s."
+            cat server.log
+            exit 1
+          fi
+          test -f data/listen-together.db || { echo "::error::Database was not created at data/listen-together.db."; cat server.log; exit 1; }
+
+      - name: Package
+        run: |
+          set -eu
+          tag="${GITHUB_REF_NAME}"
+          mkdir -p dist
+          package() { # docker platform arch, rust target
+            stage="listen-together-${tag}-$2"
+            mkdir -p "$stage"
+            install -m 0755 "out/linux_$1/listen-together" "$stage/listen-together"
+            for doc in LICENSE README.md; do
+              if [ -f "$doc" ]; then cp "$doc" "$stage/"; fi
+            done
+            tar -czf "dist/${stage}.tar.gz" "$stage"
+          }
+          package amd64 x86_64-unknown-linux-musl
+          package arm64 aarch64-unknown-linux-musl
+          (cd dist && sha256sum -- *.tar.gz > SHA256SUMS)
+          cat dist/SHA256SUMS
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-binaries
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub release
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write   # create the release and upload assets — this job only
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-binaries
+          path: dist
+
+      - name: Create or update release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -eu
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            flags=(--verify-tag --title "$TAG" --generate-notes)
+            case "$TAG" in *-*) flags+=(--prerelease) ;; esac   # e.g. v1.2.0-rc.1
+            gh release create "$TAG" "${flags[@]}"
+          fi
+          gh release upload "$TAG" dist/* --clobber
