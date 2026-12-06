@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- YouTube embeds fail (error 153) without a Referer. Send our origin explicitly. -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>S1/S2 · YouTube sync spike</title>
+<style>
+  :root { color-scheme: light dark; font: 15px/1.4 system-ui, sans-serif; }
+  body { margin: 0 auto; max-width: 760px; padding: 12px; }
+  h1 { font-size: 1.15rem; margin: 0 0 4px; }
+  fieldset { border: 1px solid #8886; border-radius: 8px; margin: 10px 0; padding: 8px 10px; }
+  legend { font-weight: 600; padding: 0 4px; }
+  button { font: inherit; padding: 6px 12px; margin: 2px 2px 2px 0; border-radius: 6px; border: 1px solid #8888; cursor: pointer; }
+  button.primary { background: #2563eb; color: #fff; border-color: #2563eb; font-weight: 600; }
+  input, select { font: inherit; padding: 4px 6px; max-width: 100%; }
+  input[type=number] { width: 5.5em; }
+  label { display: inline-block; margin: 2px 10px 2px 0; }
+  #player-wrap { min-width: 200px; min-height: 200px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+  .stat { border: 1px solid #8884; border-radius: 6px; padding: 6px; }
+  .stat b { display: block; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: .8rem; opacity: .75; }
+  .banner { padding: 8px 10px; border-radius: 6px; background: #f59e0b33; border: 1px solid #f59e0b; margin: 8px 0; }
+  .hidden { display: none; }
+  pre#log { max-height: 260px; overflow: auto; font-size: 12px; background: #8881; padding: 6px; border-radius: 6px; white-space: pre-wrap; }
+  small { opacity: .75; }
+</style>
+</head>
+<body>
+<h1>S1/S2 · YouTube cross-device sync</h1>
+<small>Derived room position vs <code>getCurrentTime()</code>. Run on two devices on the same LAN for 30 minutes. See README.md.</small>
+
+<div id="banner-video" class="banner hidden">No valid video in the room. Paste an <b>embeddable</b> video ID (≥ 35 min long) below and press <b>Load for everyone</b>.</div>
+<div id="banner-tap" class="banner hidden">Playback did not start from the button. <b>Tap play inside the YouTube player</b> — the harness will correct the position once it plays.</div>
+
+<fieldset>
+  <legend>This device</legend>
+  <label>Device label <input id="device" size="14"></label>
+  <button id="join" class="primary">Join &amp; play</button>
+  <span id="elapsed">not joined</span>
+</fieldset>
+
+<div id="player-wrap"><div id="player"></div></div>
+
+<fieldset>
+  <legend>Live numbers</legend>
+  <div class="stats">
+    <div class="stat"><span>error now (derived − player)</span><b id="s-err">–</b></div>
+    <div class="stat"><span>|error| p50 / p95 / p99 (steady)</span><b id="s-pct">–</b></div>
+    <div class="stat"><span>|error| p50 / p95 / p99 (all playing)</span><b id="s-pct-all">–</b></div>
+    <div class="stat"><span>|error| p95, last 60 s</span><b id="s-p95-60">–</b></div>
+    <div class="stat"><span>samples (steady / all)</span><b id="s-n">–</b></div>
+    <div class="stat"><span>clock offset / RTT</span><b id="s-clock">–</b></div>
+    <div class="stat"><span>offset drift since first estimate</span><b id="s-clock-drift">–</b></div>
+    <div class="stat"><span>seeks (hard / escalated) · degraded</span><b id="s-seeks">–</b></div>
+    <div class="stat"><span>mean seek landing error</span><b id="s-landing">–</b></div>
+    <div class="stat"><span>getCurrentTime() update interval (median)</span><b id="s-upd">–</b></div>
+    <div class="stat"><span>player state · rate</span><b id="s-state">–</b></div>
+    <div class="stat"><span>room</span><b id="s-room">–</b></div>
+  </div>
+  <p><small>Positive error = this player is <b>behind</b> the room. "Steady" excludes the settle window after any seek or room change.</small></p>
+  <button id="download">Download CSV</button>
+  <button id="upload">Upload CSV to server</button>
+  <label><input type="checkbox" id="autoupload" checked> auto-upload every 60 s</label>
+  <button id="reset">Reset stats</button>
+  <button id="probe">Probe playback rates</button>
+</fieldset>
+
+<fieldset>
+  <legend>Room (any device may drive it)</legend>
+  <label>Video ID <input id="video" size="14"></label>
+  <button id="load">Load for everyone</button>
+  <button id="pause">Pause</button>
+  <button id="play">Play</button>
+  <button id="back10">−10 s</button>
+  <button id="fwd30">+30 s</button>
+</fieldset>
+
+<fieldset>
+  <legend>Correction ladder (TDD §3.3, YouTube column)</legend>
+  <label>Mode
+    <select id="mode">
+      <option value="ladder">ladder — defer, then masked seek (TDD default)</option>
+      <option value="ladder+rate">ladder + rate nudge (premise test)</option>
+      <option value="off">off — no corrections (raw drift)</option>
+    </select>
+  </label><br>
+  <label>dead band ms <input type="number" id="deadbandMs"></label>
+  <label>hard seek ms <input type="number" id="hardSeekMs"></label>
+  <label>escalate after checks <input type="number" id="escalateChecks"></label>
+  <label>check every ms <input type="number" id="checkMs"></label>
+  <label>seek lead ms <input type="number" id="seekLeadMs"></label>
+  <label>ramp ms <input type="number" id="rampMs"></label>
+  <label>rate band ms <input type="number" id="rateBandMs"></label>
+  <label>rate step <input type="number" id="rateStep" step="0.01"></label>
+  <label>settle ms <input type="number" id="settleMs"></label>
+  <label>sample Hz <input type="number" id="sampleHz"></label>
+  <p><small>Change settings <b>before</b> joining, and keep them identical on both devices for a measured run. They are recorded in the CSV.</small></p>
+</fieldset>
+
+<fieldset>
+  <legend>Event log</legend>
+  <pre id="log"></pre>
+</fieldset>
+
+<script src="app.js"></script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S9 · Convolver latency</title>
+<style>
+  :root { color-scheme: light dark; font: 15px/1.4 system-ui, sans-serif; }
+  body { margin: 0 auto; max-width: 980px; padding: 12px; }
+  h1 { font-size: 1.15rem; margin: 0 0 4px; }
+  h2 { font-size: 1rem; margin: 18px 0 4px; }
+  button { font: inherit; padding: 6px 12px; margin: 2px 4px 2px 0; border-radius: 6px; border: 1px solid #8888; cursor: pointer; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 13px; margin: 6px 0; }
+  th, td { border: 1px solid #8884; padding: 3px 6px; text-align: right; }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+  .verdict { padding: 8px 10px; border-radius: 6px; border: 1px solid #2563eb; background: #2563eb18; margin: 8px 0; white-space: pre-wrap; }
+  small, .muted { opacity: .75; }
+  pre { white-space: pre-wrap; font-size: 12px; background: #8881; padding: 6px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<h1>S9 · Does the convolution reverb add delay mistakable for loss of sync?</h1>
+<small>Graph and presets follow TDD §5 and the prototype (<code>.claude/design/prototype.html</code>, <code>makeIR</code> / <code>applyAudio</code>, intensity 100 %). See README.md.</small>
+
+<h2>1 · Offline render (the measurement)</h2>
+<p class="muted">OfflineAudioContext at 48 kHz. A one-sample stereo impulse is rendered at t = 100 ms through each variant. Shifts are relative to the dry render.
+<b>Onset</b> = first sample ≥ −20 dB of that channel's peak. <b>Centroid</b> = energy-weighted mean time (t·x²). <b>Early centroid</b> = the same within the first 80 ms. <b>C80</b> = early/late energy ratio (clarity).</p>
+<label>IR seeds to average <input id="seeds" type="number" value="3" min="1" max="20" style="width:4em"></label>
+<button id="run-offline">Run offline render</button>
+<div id="offline-out"></div>
+
+<h2>2 · Realtime cross-check</h2>
+<p class="muted">The same impulse goes through a running AudioContext. Dry (left) and processed (right, mono downmix) are captured in one ScriptProcessor buffer, so recorder latency cancels out. This catches realtime-only behaviour such as background-thread convolution for long IRs. Nothing is audible.</p>
+<button id="run-realtime">Run realtime check</button>
+<div id="realtime-out"></div>
+
+<h2>3 · Live context latency</h2>
+<p class="muted"><code>baseLatency</code> / <code>outputLatency</code> with no graph, then with each preset's full chain running. These describe the device output path. Expect them <b>not</b> to change with the graph, which is why section 1 is the real graph-delay measurement.</p>
+<button id="run-live">Measure live latency</button>
+<div id="live-out"></div>
+
+<h2>Environment</h2>
+<pre id="env"></pre>
+
+<script src="s9.js"></script>
+</body>
+</html>

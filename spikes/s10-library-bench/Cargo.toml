@@ -1,0 +1,23 @@
+[package]
+name = "s10-library-bench"
+version = "0.0.0"
+edition = "2021"
+publish = false
+description = "Spike S10: library scan throughput and Opus transcode cost. Throwaway."
+
+# Deliberately standalone: an empty workspace table keeps this crate out of the root
+# Cargo workspace, so its dependencies never reach the product's lockfile or cargo-deny run.
+[workspace]
+
+[dependencies]
+# MPL-2.0 (OSI-approved, file-level copyleft; compatible with MIT and AGPL).
+# Pinned to 0.5: 0.6 exists with a reworked API. Re-measure if Phase 1 adopts 0.6.
+symphonia = { version = "0.5.4", features = ["all"] }
+# MIT OR Apache-2.0. Bindings to libopus (BSD-3-Clause), which opusic-sys builds from
+# bundled C sources: needs CMake and a C compiler at build time. See README "Encoder choice".
+opus = "0.4"
+# MIT OR Unlicense.
+walkdir = "2"
+
+[profile.release]
+debug = false

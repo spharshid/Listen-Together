@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>S6 · iOS background behaviour</title>
+<style>
+  :root { color-scheme: light dark; font: 15px/1.4 system-ui, sans-serif; }
+  body { margin: 0 auto; max-width: 760px; padding: 12px; }
+  h1 { font-size: 1.15rem; margin: 0 0 4px; }
+  fieldset { border: 1px solid #8886; border-radius: 8px; margin: 10px 0; padding: 8px 10px; }
+  legend { font-weight: 600; padding: 0 4px; }
+  button { font: inherit; padding: 8px 12px; margin: 2px 4px 2px 0; border-radius: 6px; border: 1px solid #8888; cursor: pointer; }
+  button.primary { background: #2563eb; color: #fff; border-color: #2563eb; font-weight: 600; }
+  input, select { font: inherit; padding: 4px 6px; max-width: 100%; }
+  label { display: inline-block; margin: 3px 10px 3px 0; }
+  #yt-wrap { min-width: 200px; min-height: 200px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { border: 1px solid #8884; padding: 3px 5px; text-align: left; vertical-align: top; }
+  td select { width: 100%; font-size: 13px; }
+  td input { width: 100%; font-size: 13px; box-sizing: border-box; }
+  .now { font-variant-numeric: tabular-nums; font-size: 1.1rem; }
+  pre#log { max-height: 320px; overflow: auto; font-size: 12px; background: #8881; padding: 6px; border-radius: 6px; white-space: pre-wrap; }
+  small { opacity: .75; }
+</style>
+</head>
+<body>
+<h1>S6 · iOS background behaviour</h1>
+<small>Start one source, do one action from the matrix, come back, read the log, record the outcome. See README.md.</small>
+
+<fieldset>
+  <legend>Source</legend>
+  <label><input type="radio" name="src" value="youtube" checked> YouTube IFrame</label>
+  <label><input type="radio" name="src" value="audio"> Library · &lt;audio&gt; only</label>
+  <label><input type="radio" name="src" value="webaudio"> Library · &lt;audio&gt; → Web Audio graph</label><br>
+  <label>YouTube video ID <input id="video" size="14"></label><br>
+  <button id="start" class="primary">Start source</button>
+  <button id="stop">Stop</button>
+  <div class="now" id="now">idle</div>
+  <small>Library stand-in: a generated 5-minute loop. A soft tone plays with a tick every second and a higher tick every 10 s, so a gap is audible. It is played from a same-origin blob URL, exactly as <code>LibraryAdapter</code> plays <code>/api/stream</code>.</small>
+</fieldset>
+
+<div id="yt-wrap"><div id="player"></div></div>
+
+<fieldset>
+  <legend>Event log (kept across reloads)</legend>
+  <button id="mark">Add marker…</button>
+  <button id="copylog">Copy log</button>
+  <button id="dllog">Download log</button>
+  <button id="clearlog">Clear log</button>
+  <pre id="log"></pre>
+</fieldset>
+
+<fieldset>
+  <legend>Matrix for this browser</legend>
+  <label>Browser <input id="browser" size="22"></label>
+  <div id="matrix"></div>
+  <button id="copymd">Copy matrix as Markdown</button>
+</fieldset>
+
+<script src="s6.js"></script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>S3 · Dual IFrame memory</title>
+<style>
+  :root { color-scheme: light dark; font: 15px/1.4 system-ui, sans-serif; }
+  body { margin: 0 auto; max-width: 760px; padding: 12px; }
+  h1 { font-size: 1.15rem; margin: 0 0 4px; }
+  fieldset { border: 1px solid #8886; border-radius: 8px; margin: 10px 0; padding: 8px 10px; }
+  legend { font-weight: 600; padding: 0 4px; }
+  button { font: inherit; padding: 6px 12px; margin: 2px 4px 2px 0; border-radius: 6px; border: 1px solid #8888; cursor: pointer; }
+  button.primary { background: #2563eb; color: #fff; border-color: #2563eb; font-weight: 600; }
+  input, select { font: inherit; padding: 4px 6px; max-width: 100%; }
+  input[type=number] { width: 5em; }
+  label { display: inline-block; margin: 2px 10px 2px 0; }
+  .players { display: flex; flex-wrap: wrap; gap: 8px; }
+  .players > div { min-width: 200px; min-height: 200px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
+  .stat { border: 1px solid #8884; border-radius: 6px; padding: 6px; }
+  .stat b { display: block; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: .8rem; opacity: .75; }
+  .banner { padding: 8px 10px; border-radius: 6px; background: #dc262633; border: 1px solid #dc2626; margin: 8px 0; }
+  .hidden { display: none; }
+  pre#log { max-height: 240px; overflow: auto; font-size: 12px; background: #8881; padding: 6px; border-radius: 6px; white-space: pre-wrap; }
+  small { opacity: .75; }
+</style>
+</head>
+<body>
+<h1>S3 · Two concurrent YouTube IFrame players, crossfading on a loop</h1>
+<small>Does a second player exhaust memory on a low-end phone? Capture memory with the tools in README.md while this runs for 30 minutes or more.</small>
+
+<div id="banner-reload" class="banner hidden"></div>
+
+<fieldset>
+  <legend>Run</legend>
+  <label>Video IDs (comma-separated, embeddable, ≥ 1 min) <input id="videos" size="40"></label><br>
+  <label>Mode
+    <select id="mode">
+      <option value="dual">dual — two players, crossfade</option>
+      <option value="single">single — one player, hard cut (baseline)</option>
+    </select>
+  </label>
+  <label>track seconds <input id="cycleSec" type="number" value="40"></label>
+  <label>crossfade seconds <input id="fadeSec" type="number" value="8"></label>
+  <label><input type="checkbox" id="prime" checked> prime player B inside the Start gesture</label><br>
+  <button id="start" class="primary">Start</button>
+  <button id="stop">Stop</button>
+  <button id="voltest">Volume-ramp audibility test</button>
+  <button id="copylog">Copy log</button>
+</fieldset>
+
+<fieldset>
+  <legend>Counters</legend>
+  <div class="stats">
+    <div class="stat"><span>elapsed</span><b id="c-elapsed">–</b></div>
+    <div class="stat"><span>cycles (track changes)</span><b id="c-cycles">0</b></div>
+    <div class="stat"><span>crossfades completed</span><b id="c-fades">0</b></div>
+    <div class="stat"><span>idle player failed to start</span><b id="c-startfail">0</b></div>
+    <div class="stat"><span>player errors</span><b id="c-errors">0</b></div>
+    <div class="stat"><span>buffering events / total s</span><b id="c-buffer">0</b></div>
+    <div class="stat"><span>page reloads seen (proxy for OOM kills)</span><b id="c-reloads">0</b></div>
+    <div class="stat"><span>main-frame JS heap (Chrome only)</span><b id="c-heap">n/a</b></div>
+    <div class="stat"><span>A: state · volume</span><b id="c-a">–</b></div>
+    <div class="stat"><span>B: state · volume</span><b id="c-b">–</b></div>
+  </div>
+</fieldset>
+
+<div class="players">
+  <div><div id="playerA"></div></div>
+  <div><div id="playerB"></div></div>
+</div>
+
+<fieldset>
+  <legend>Event log</legend>
+  <pre id="log"></pre>
+</fieldset>
+
+<script src="s3.js"></script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
