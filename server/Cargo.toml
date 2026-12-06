@@ -1,0 +1,30 @@
+[package]
+name = "listen-together"
+version = "0.1.0"
+description = "Listen to music together in perfect sync. Free, open source, self-hostable."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "listen-together"
+path = "src/main.rs"
+
+[dependencies]
+axum = "0.8.9"
+rust-embed = { version = "8.14.0", features = ["mime-guess"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+socketioxide = "0.19.1"
+sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "sqlite-bundled", "macros", "migrate"] }
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "signal", "fs"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter", "fmt"] }
+ts-rs = "12.0.1"
+
+[dev-dependencies]
+tower = { version = "0.5.3", features = ["util"] }

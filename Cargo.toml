@@ -1,0 +1,14 @@
+[workspace]
+resolver = "3"
+members = ["server"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.94"
+license = "MIT"
+
+[profile.release]
+# One small, self-contained binary (TDD §16.2).
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
